@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { motion, useMotionValue, useTransform } from 'framer-motion';
+import { Heart, XClose } from '@untitledui/icons';
+import axios from 'axios';
 
-// Cada card tem uma foto, nome, idade e localização
 type CardData = {
     id: number;
     name: string;
@@ -10,11 +11,10 @@ type CardData = {
     photo: string;
 };
 
-// Cards de exemplo — substitui pelos teus dados reais
 const initialCards: CardData[] = [
-    { id: 1, name: 'Lara',  age: 26, location: 'Lisbon, PT',     photo: 'https://i.pravatar.cc/400?img=47' },
-    { id: 2, name: 'Sofia', age: 29, location: 'Barcelona, ES',  photo: 'https://i.pravatar.cc/400?img=45' },
-    { id: 3, name: 'Mia',   age: 24, location: 'Porto, PT',      photo: 'https://i.pravatar.cc/400?img=44' },
+    { id: 1, name: 'Ricardo',  age: 26, location: 'Porto',    photo: 'https://i.pravatar.cc/400?img=47' },
+    { id: 2, name: 'Maria', age: 29, location: 'Porto', photo: 'https://i.pravatar.cc/400?img=45' },
+    { id: 3, name: 'Mia',   age: 24, location: 'Porto, PT',     photo: 'https://i.pravatar.cc/400?img=44' },
 ];
 
 // ─── Card individual ────────────────────────────────────────────────────────
@@ -25,116 +25,166 @@ type SwipeCardProps = {
 };
 
 function SwipeCard({ card, onSwipe }: SwipeCardProps) {
-    // x acompanha a posição horizontal do drag em tempo real
-    const x = useMotionValue(0);
-
-    // Roda ligeiramente conforme o drag (máx ±15°)
-    const rotate = useTransform(x, [-200, 200], [-15, 15]);
-
-    // Muda a opacidade dos indicadores LIKE / NOPE conforme o drag
-    const likeOpacity  = useTransform(x, [20, 100],  [0, 1]);
-    const nopeOpacity  = useTransform(x, [-100, -20], [1, 0]);
+    const x           = useMotionValue(0);
+    const rotate      = useTransform(x, [-200, 200], [-15, 15]);
+    const likeOpacity = useTransform(x, [20, 100],   [0, 1]);
+    const nopeOpacity = useTransform(x, [-100, -20], [1, 0]);
 
     function handleDragEnd() {
         const currentX = x.get();
-
-        if (currentX > 100)  onSwipe('right'); // arrastou para a direita → like
-        if (currentX < -100) onSwipe('left');  // arrastou para a esquerda → nope
-        // se não passou o limite, o card volta ao centro automaticamente
+        if (currentX > 100)  onSwipe('right');
+        if (currentX < -100) onSwipe('left');
     }
 
     return (
-        
         <motion.div
             style={{ x, rotate }}
-            drag="x"                      // só arrasta na horizontal
-            dragConstraints={{ left: 0, right: 0 }} // sem limites rígidos
-            dragElastic={0.8}             // elasticidade ao arrastar
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.8}
             onDragEnd={handleDragEnd}
-            whileDrag={{ scale: 1.05 }}   // cresce ligeiramente ao segurar
-            animate={{ x: 0 }}            // volta ao centro se soltar sem passar o limite
+            whileDrag={{ scale: 1.05 }}
+            animate={{ x: 0 }}
             transition={{ type: 'spring', stiffness: 300, damping: 20 }}
             className="absolute w-full h-full rounded-2xl overflow-hidden shadow-xl cursor-grab active:cursor-grabbing select-none"
         >
-            {/* Foto de fundo */}
-            <img
-                src={card.photo}
-                alt={card.name}
-                className="w-full h-full object-cover pointer-events-none"
-            />
-
-            {/* Gradiente escuro na parte inferior */}
+            <img src={card.photo} alt={card.name} className="w-full h-full object-cover pointer-events-none" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
 
-            {/* Informação da pessoa */}
             <div className="absolute bottom-6 left-5 text-white">
                 <p className="text-2xl font-bold">{card.name}, {card.age}</p>
-                <p className="text-sm text-gray-300">{card.location}</p>
+                <p className="text-sm text-white/70">{card.location}</p>
             </div>
 
-            {/* Indicador LIKE (aparece ao arrastar para a direita) */}
-            <motion.div
-                style={{ opacity: likeOpacity }}
-                className="absolute top-8 left-6 border-4 border-green-400 text-green-400 font-bold text-2xl px-3 py-1 rounded-lg rotate-[-20deg]"
-            >
+            <motion.div style={{ opacity: likeOpacity }} className="absolute top-8 left-6 border-4 border-success text-success font-bold text-2xl px-3 py-1 rounded-lg rotate-[-20deg]">
                 LIKE
             </motion.div>
-
-            {/* Indicador NOPE (aparece ao arrastar para a esquerda) */}
-            <motion.div
-                style={{ opacity: nopeOpacity }}
-                className="absolute top-8 right-6 border-4 border-red-400 text-red-400 font-bold text-2xl px-3 py-1 rounded-lg rotate-[20deg]"
-            >
+            <motion.div style={{ opacity: nopeOpacity }} className="absolute top-8 right-6 border-4 border-error text-error font-bold text-2xl px-3 py-1 rounded-lg rotate-[20deg]">
                 NOPE
             </motion.div>
         </motion.div>
     );
 }
 
+// ─── Modal de match ──────────────────────────────────────────────────────────
+
+function MatchModal({ perfil, onClose }: { perfil: CardData; onClose: () => void }) {
+    return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+            <motion.div
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                className="bg-surface rounded-3xl p-8 flex flex-col items-center gap-5 shadow-2xl max-w-sm w-full mx-4"
+            >
+                {/* Avatares sobrepostos */}
+                <div className="flex items-center justify-center">
+                    <img src="https://i.pravatar.cc/80?img=11" className="w-20 h-20 rounded-full border-4 border-surface object-cover" />
+                    <img src={perfil.photo} className="w-20 h-20 rounded-full border-4 border-surface object-cover -ml-4" />
+                </div>
+
+                <div className="text-center">
+                    <p className="text-2xl font-bold text-text">É um Match! 🎉</p>
+                    <p className="text-muted text-sm mt-1">Tu e {perfil.name} gostaram um do outro.</p>
+                </div>
+
+                <div className="flex flex-col gap-2 w-full">
+                    <button
+                        onClick={onClose}
+                        className="w-full py-3 rounded-full bg-gradient-to-r from-primary to-secondary text-white font-semibold hover:opacity-90 transition-opacity"
+                    >
+                        Enviar mensagem
+                    </button>
+                    <button
+                        onClick={onClose}
+                        className="w-full py-3 rounded-full text-muted text-sm hover:text-text transition-colors"
+                    >
+                        Continuar a explorar
+                    </button>
+                </div>
+            </motion.div>
+        </div>
+    );
+}
+
 // ─── Stack de cards ─────────────────────────────────────────────────────────
 
 export default function SlidePhotoComponent() {
-    const [cards, setCards] = useState(initialCards);
+    const [cards, setCards]           = useState(initialCards);
+    const [matchPerfil, setMatchPerfil] = useState<CardData | null>(null);
 
-    // Remove o primeiro card da lista (o que está no topo)
-    function handleSwipe(direction: 'left' | 'right') {
-        console.log(`Swiped ${direction}: ${cards[0].name}`);
+    async function handleSwipe(direction: 'left' | 'right') {
+        const cardAtual = cards[0];
         setCards(prev => prev.slice(1));
+
+        if (direction === 'right') {
+            const api = axios.create( {
+                
+            })
+            // try {
+            //     const token = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content;
+            //     const res = await axios.post('/likes', { perfil_id: cardAtual.id }, {
+            //         headers: { 'X-CSRF-TOKEN': token },
+            //     });
+            //     if (res.data.match) {
+            //         setMatchPerfil(cardAtual);
+            //     }
+            // } catch {
+            //     // falha silenciosa — o swipe visual já aconteceu
+            // }
+        }
     }
 
     if (cards.length === 0) {
         return (
-            <div className="flex items-center justify-center w-full h-full text-gray-400">
+            <div className="flex items-center justify-center w-full h-full text-muted">
                 Sem mais perfis por agora
             </div>
         );
     }
 
     return (
-
-        // Container com posição relativa para os cards se sobreporem
         <>
-        
-        <div className="relative w-80 h-[480px]">
-            {cards.map((card, index) => (
-                index === 0
-                    // Só o card do topo (index 0) é arrastável
-                    ? <SwipeCard key={card.id} card={card} onSwipe={handleSwipe} />
-                    // Os cards de baixo ficam estáticos, ligeiramente mais pequenos
-                    : (
-                        <div
-                            key={card.id}
-                            className="absolute w-full h-full rounded-2xl overflow-hidden shadow-md"
-                            style={{
-                                transform: `scale(${1 - index * 0.04}) translateY(${index * 10}px)`,
-                                zIndex: -index,
-                            }}
-                        >
-                            <img src={card.photo} alt={card.name} className="w-full h-full object-cover" />
-                        </div>
-                    )
-            ))}
-        </div>
+            <div className="flex flex-col w-full h-full p-8 gap-4">
+
+                <div className="relative flex-1 w-full">
+                    {cards.map((card, index) => (
+                        index === 0
+                            ? <SwipeCard key={card.id} card={card} onSwipe={handleSwipe} />
+                            : (
+                                <div
+                                    key={card.id}
+                                    className="absolute w-full h-full rounded-2xl overflow-hidden shadow-md"
+                                    style={{
+                                        transform: `scale(${1 - index * 0.04}) translateY(${index * 10}px)`,
+                                        zIndex: -index,
+                                    }}
+                                >
+                                    <img src={card.photo} alt={card.name} className="w-full h-full object-cover" />
+                                </div>
+                            )
+                    ))}
+                </div>
+
+                <div className="flex items-center justify-center gap-6">
+                    <button
+                        onClick={() => handleSwipe('left')}
+                        className="w-14 h-14 rounded-full bg-surface shadow-md flex items-center justify-center hover:bg-error/10 transition-colors"
+                    >
+                        <XClose className="w-6 h-6 text-error" />
+                    </button>
+                    <button
+                        onClick={() => handleSwipe('right')}
+                        className="w-14 h-14 rounded-full bg-secondary shadow-md flex items-center justify-center hover:opacity-90 transition-colors"
+                    >
+                        <Heart className="w-6 h-6 text-white" />
+                    </button>
+                </div>
+
+            </div>
+
+            {matchPerfil && (
+                <MatchModal perfil={matchPerfil} onClose={() => setMatchPerfil(null)} />
+            )}
         </>
     );
 }

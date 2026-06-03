@@ -1,5 +1,7 @@
 import React from 'react';
 import { useForm } from '@inertiajs/react';
+import { Button } from '@/Components/ui';
+import { Input }  from '@/Components/ui';
 
 export default function Register() {
     const { data, setData, post, processing, errors } = useForm({
@@ -19,143 +21,120 @@ export default function Register() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-900 flex items-center justify-center py-10 px-6">
+        <div className="min-h-screen bg-bg flex items-center justify-center py-10 px-6">
 
-            <div className="flex flex-col items-center w-full max-w-sm gap-6">
+            <div className="flex flex-col items-center w-full max-w-sm gap-8">
 
-                {/* Logo e título */}
+                {/* Logo */}
                 <div className="flex flex-col items-center gap-3">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-r from-purple-600 to-pink-500" />
-                    <h1 className="text-white text-2xl font-bold">NomadMatch</h1>
-                    <p className="text-gray-400 text-sm">Create your nomad profile.</p>
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-r from-primary to-secondary" />
+                    <h1 className="text-text text-2xl font-bold">NomadMatch</h1>
+                    <p className="text-muted text-sm">Create your nomad profile.</p>
                 </div>
 
                 {/* Formulário */}
-                <form onSubmit={handleSubmit} className="flex flex-col gap-3 w-full">
+                <form onSubmit={handleSubmit} className="flex flex-col gap-4 w-full bg-surface rounded-2xl p-6 shadow-[0_1px_4px_0_rgb(0_0_0/0.06),0_4px_16px_0_rgb(0_0_0/0.06)]">
 
-                    {/* Nome */}
-                    <div className="flex flex-col gap-1">
-                        <input
-                            type="text"
-                            placeholder="Name (max 15 chars)"
-                            maxLength={15}
-                            value={data.nome}
-                            onChange={e => setData('nome', e.target.value)}
-                            required
-                            className="bg-gray-800 text-white rounded-lg px-4 py-3 text-sm border border-gray-700 focus:outline-none focus:border-purple-500 placeholder-gray-500"
-                        />
-                        {errors.nome && <p className="text-red-400 text-xs">{errors.nome}</p>}
-                    </div>
+                    <Input
+                        label="Name"
+                        type="text"
+                        placeholder="Max 15 characters"
+                        maxLength={15}
+                        value={data.nome}
+                        onChange={e => setData('nome', e.target.value)}
+                        error={errors.nome}
+                        required
+                    />
 
-                    {/* Email */}
-                    <div className="flex flex-col gap-1">
-                        <input
-                            type="text"
-                            placeholder="Email / Phone (max 15 chars)"
-                            maxLength={15}
-                            value={data.email}
-                            onChange={e => setData('email', e.target.value)}
-                            required
-                            className="bg-gray-800 text-white rounded-lg px-4 py-3 text-sm border border-gray-700 focus:outline-none focus:border-purple-500 placeholder-gray-500"
-                        />
-                        {errors.email && <p className="text-red-400 text-xs">{errors.email}</p>}
-                    </div>
+                    <Input
+                        label="Email"
+                        type="email"
+                        placeholder="exemplo@email.com"
+                        value={data.email}
+                        onChange={e => setData('email', e.target.value)}
+                        error={errors.email}
+                        required
+                    />
 
-                    {/* Password */}
-                    <div className="flex flex-col gap-1">
-                        <input
-                            type="password"
-                            placeholder="Password (6–15 chars)"
-                            maxLength={15}
-                            value={data.password}
-                            onChange={e => setData('password', e.target.value)}
-                            required
-                            className="bg-gray-800 text-white rounded-lg px-4 py-3 text-sm border border-gray-700 focus:outline-none focus:border-purple-500 placeholder-gray-500"
-                        />
-                        {errors.password && <p className="text-red-400 text-xs">{errors.password}</p>}
-                    </div>
+                    <Input
+                        label="Password"
+                        type="password"
+                        placeholder="6–15 characters"
+                        maxLength={15}
+                        value={data.password}
+                        onChange={e => setData('password', e.target.value)}
+                        error={errors.password}
+                        required
+                    />
 
                     {/* Fotos */}
-                    <div className="flex flex-col gap-1">
-                        <label className="text-gray-500 text-xs px-1">Photos (JPEG, PNG, WEBP — max 5MB each)</label>
+                    <div className="flex flex-col gap-1.5">
+                        <label className="text-sm font-medium text-text">Photos</label>
                         <input
                             type="file"
                             multiple
                             accept=".jpeg,.jpg,.png,.webp"
                             onChange={e => setData('fotos', Array.from(e.target.files ?? []))}
-                            className="bg-gray-800 text-gray-400 rounded-lg px-4 py-2.5 text-sm border border-gray-700 focus:outline-none focus:border-purple-500 file:mr-3 file:py-1 file:px-3 file:rounded-full file:border-0 file:bg-purple-700 file:text-white file:text-xs"
+                            className="w-full text-sm text-muted bg-surface border border-muted/30 rounded-[12px] px-4 py-2.5 file:mr-3 file:py-1 file:px-3 file:rounded-full file:border-0 file:bg-primary file:text-white file:text-xs cursor-pointer"
                         />
-                        {errors.fotos && <p className="text-red-400 text-xs">{errors.fotos}</p>}
+                        <p className="text-xs text-muted">JPEG, PNG, WEBP — max 5MB each</p>
+                        {errors.fotos && <p className="text-xs text-error">{errors.fotos}</p>}
                     </div>
 
-                    {/* Hobbies */}
-                    <div className="flex flex-col gap-1">
-                        <input
-                            type="text"
-                            placeholder="Hobbies (max 50 chars)"
-                            maxLength={50}
-                            value={data.hobbies}
-                            onChange={e => setData('hobbies', e.target.value)}
-                            className="bg-gray-800 text-white rounded-lg px-4 py-3 text-sm border border-gray-700 focus:outline-none focus:border-purple-500 placeholder-gray-500"
-                        />
-                        {errors.hobbies && <p className="text-red-400 text-xs">{errors.hobbies}</p>}
-                    </div>
+                    <Input
+                        label="Hobbies"
+                        type="text"
+                        placeholder="Max 50 characters"
+                        maxLength={50}
+                        value={data.hobbies}
+                        onChange={e => setData('hobbies', e.target.value)}
+                        error={errors.hobbies}
+                    />
 
-                    {/* Localização */}
-                    <div className="flex flex-col gap-1">
-                        <input
-                            type="text"
-                            placeholder="Current location (max 50 chars)"
-                            maxLength={50}
-                            value={data.localizacao}
-                            onChange={e => setData('localizacao', e.target.value)}
-                            className="bg-gray-800 text-white rounded-lg px-4 py-3 text-sm border border-gray-700 focus:outline-none focus:border-purple-500 placeholder-gray-500"
-                        />
-                        {errors.localizacao && <p className="text-red-400 text-xs">{errors.localizacao}</p>}
-                    </div>
+                    <Input
+                        label="Current location"
+                        type="text"
+                        placeholder="Max 50 characters"
+                        maxLength={50}
+                        value={data.localizacao}
+                        onChange={e => setData('localizacao', e.target.value)}
+                        error={errors.localizacao}
+                    />
 
-                    {/* Tempo de estadia */}
-                    <div className="flex flex-col gap-1">
-                        <input
-                            type="number"
-                            placeholder="Days staying (max 999)"
-                            min={1}
-                            max={999}
-                            value={data.tempo_estadia}
-                            onChange={e => setData('tempo_estadia', e.target.value)}
-                            className="bg-gray-800 text-white rounded-lg px-4 py-3 text-sm border border-gray-700 focus:outline-none focus:border-purple-500 placeholder-gray-500"
-                        />
-                        {errors.tempo_estadia && <p className="text-red-400 text-xs">{errors.tempo_estadia}</p>}
-                    </div>
+                    <Input
+                        label="Days staying"
+                        type="number"
+                        placeholder="Max 999"
+                        min={1}
+                        max={999}
+                        value={data.tempo_estadia}
+                        onChange={e => setData('tempo_estadia', e.target.value)}
+                        error={errors.tempo_estadia}
+                    />
 
                     {/* Descrição */}
-                    <div className="flex flex-col gap-1">
+                    <div className="flex flex-col gap-1.5">
+                        <label className="text-sm font-medium text-text">About you</label>
                         <textarea
-                            placeholder="About you (max 200 chars)"
+                            placeholder="Max 200 characters"
                             maxLength={200}
                             rows={3}
                             value={data.descricao}
                             onChange={e => setData('descricao', e.target.value)}
-                            className="bg-gray-800 text-white rounded-lg px-4 py-3 text-sm border border-gray-700 focus:outline-none focus:border-purple-500 placeholder-gray-500 resize-none"
+                            className="w-full px-4 py-2.5 rounded-[12px] text-base text-text bg-surface border border-muted/30 outline-none placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none transition-all"
                         />
-                        {errors.descricao && <p className="text-red-400 text-xs">{errors.descricao}</p>}
+                        {errors.descricao && <p className="text-xs text-error">{errors.descricao}</p>}
                     </div>
 
-                    {/* Botão */}
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        className="w-full py-3 rounded-lg text-white font-semibold bg-gradient-to-r from-purple-600 to-pink-500 hover:opacity-90 transition-opacity mt-1 disabled:opacity-50"
-                    >
+                    <Button type="submit" fullWidth size="lg" disabled={processing}>
                         {processing ? 'Creating account...' : 'Create account'}
-                    </button>
+                    </Button>
 
                 </form>
 
-                {/* Link para login */}
-                <p className="text-gray-400 text-sm">
+                <p className="text-muted text-sm">
                     Already have an account?{' '}
-                    <a href="/login" className="text-purple-400 hover:text-purple-300">
+                    <a href="/login" className="text-primary hover:text-primary-dark font-medium">
                         Sign in
                     </a>
                 </p>

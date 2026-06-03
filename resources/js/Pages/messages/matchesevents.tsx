@@ -1,0 +1,222 @@
+import React from 'react';
+import { usePage, Link } from '@inertiajs/react';
+import Sidebar from '@/Components/sidebar';
+import { Card, Badge, Button } from '@/Components/ui';
+
+// ─── Tipos ───────────────────────────────────────────────────────────────────
+
+type UltimaMensagem = {
+    conteudo: string;
+    created_at: string;
+    lida: boolean;
+    remetente_id: number;
+};
+
+type MatchData = {
+    id: number;
+    outro_id: number;
+    outro_nome: string;
+    outro_foto: string | null;       // null se o utilizador não tiver foto
+    outro_localizacao: string | null;
+    ultima_mensagem: UltimaMensagem | null; // null se ainda não há mensagens
+};
+
+// meetups continuam como exemplo até haver tabela de eventos na BD
+const meetups = [
+    {
+        id: 1,
+        title: 'Digital Nomad Rooftop Mixer',
+        location: 'Sky Bar, Berlin',
+        badge: 'TONIGHT',
+        photo: 'https://images.unsplash.com/photo-1519671282429-b44b82b1e5af?w=400&q=80',
+        attendees: ['https://i.pravatar.cc/32?img=11', 'https://i.pravatar.cc/32?img=22'],
+        extra: 12,
+    },
+    {
+        id: 2,
+        title: 'Sunrise Yoga & Coffee',
+        location: 'Spree River Park',
+        badge: 'TOMORROW',
+        photo: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=80',
+        attendees: ['https://i.pravatar.cc/32?img=33'],
+        extra: 8,
+    },
+];
+
+const FOTO_PLACEHOLDER = 'https://i.pravatar.cc/300?img=1';
+
+// ─── Componente ───────────────────────────────────────────────────────────────
+
+export default function MatchesEvents() {
+    // usePage() dá acesso às props enviadas pelo Laravel via Inertia
+    const { props } = usePage<{ matches: MatchData[] }>();
+    const matches = props.matches; // array real vindo da BD
+
+    const userId = usePage<{ utilizador_id: number }>().props.utilizador_id;
+
+    return (
+        <div className="flex h-screen overflow-hidden bg-bg">
+
+            <Sidebar />
+
+            {/* Coluna 2 — matches e mensagens */}
+            <div className="flex-1 overflow-y-auto p-8 flex flex-col gap-8">
+
+                {/* New Matches — fotos das pessoas com quem houve match */}
+                <section>
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-text text-2xl font-bold">New Matches</h2>
+                        <a href="#" className="text-primary text-sm hover:text-primary-dark font-medium">View All</a>
+                    </div>
+
+                    {matches.length === 0 ? (
+                        <p className="text-muted text-sm">Ainda não tens matches.</p>
+                    ) : (
+                        <div className="flex gap-4">
+                            {matches.map(match => (
+                                <div
+                                    key={match.id}
+                                    className="relative w-56 h-72 rounded-2xl overflow-hidden shadow-[0_1px_4px_0_rgb(0_0_0/0.06),0_4px_16px_0_rgb(0_0_0/0.06)] shrink-0 cursor-pointer"
+                                >
+                                    {/* Foto real do utilizador (ou placeholder se não tiver) */}
+                                    <img
+                                        src={match.outro_foto ?? FOTO_PLACEHOLDER}
+                                        alt={match.outro_nome}
+                                        className="w-full h-full object-cover"
+                                    />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+
+                                    <div className="absolute bottom-4 left-4">
+                                        <p className="text-white font-bold text-lg">{match.outro_nome}</p>
+                                        {match.outro_localizacao && (
+                                            <p className="text-white/70 text-sm">{match.outro_localizacao}</p>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </section>
+
+                {/* Messages — última mensagem de cada match */}
+                <section>
+                    <div className="flex items-center gap-3 mb-4">
+                        <h2 className="text-text text-2xl font-bold">Messages</h2>
+                        {/* Conta quantas mensagens não lidas existem */}
+                        {matches.filter(m => m.ultima_mensagem && !m.ultima_mensagem.lida && m.ultima_mensagem.remetente_id !== userId).length > 0 && (
+                            <Badge variant="secondary">
+                                {matches.filter(m => m.ultima_mensagem && !m.ultima_mensagem.lida && m.ultima_mensagem.remetente_id !== userId).length} New
+                            </Badge>
+                        )}
+                    </div>
+
+                    {matches.length === 0 ? (
+                        <p className="text-muted text-sm">Sem mensagens ainda.</p>
+                    ) : (
+                        <div className="flex flex-col gap-3">
+                            {matches.map(msg => {
+                                // mensagem não lida = enviada pelo outro e ainda não lida
+                                const naoLida = msg.ultima_mensagem
+                                    && !msg.ultima_mensagem.lida
+                                    && msg.ultima_mensagem.remetente_id !== userId;
+
+                                return (
+                                    // Link para o chat deste match — navega para /chat/{id}
+                                    <Link
+                                        key={msg.id}
+                                        href={`/chat/${msg.id}`}
+                                        className={`flex items-center gap-4 p-4 rounded-2xl transition-colors ${
+                                            naoLida
+                                                ? 'bg-surface border border-primary/30 shadow-[0_1px_4px_0_rgb(0_0_0/0.06)]'
+                                                : 'bg-surface hover:bg-bg shadow-[0_1px_4px_0_rgb(0_0_0/0.04)]'
+                                        }`}
+                                    >
+                                        {/* Avatar */}
+                                        <div className="relative shrink-0">
+                                            <img
+                                                src={msg.outro_foto ?? FOTO_PLACEHOLDER}
+                                                alt={msg.outro_nome}
+                                                className="w-12 h-12 rounded-full object-cover"
+                                            />
+                                            {naoLida && (
+                                                <div className="absolute bottom-0 right-0 w-3 h-3 bg-success rounded-full border-2 border-surface" />
+                                            )}
+                                        </div>
+
+                                        {/* Texto */}
+                                        <div className="flex-1 min-w-0">
+                                            <div className="flex items-center justify-between mb-0.5">
+                                                <p className={`text-sm font-semibold ${naoLida ? 'text-text' : 'text-text/80'}`}>
+                                                    {msg.outro_nome}
+                                                </p>
+                                                {msg.ultima_mensagem && (
+                                                    <p className="text-muted text-xs shrink-0">
+                                                        {msg.ultima_mensagem.created_at}
+                                                    </p>
+                                                )}
+                                            </div>
+                                            <p className="text-muted text-sm truncate">
+                                                {/* Se não há mensagens ainda, mostra placeholder */}
+                                                {msg.ultima_mensagem?.conteudo ?? 'Começar a conversa...'}
+                                            </p>
+                                        </div>
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    )}
+                </section>
+
+            </div>
+
+            {/* Coluna 3 — meetups (ainda exemplo, sem dados reais) */}
+            <div className="w-80 shrink-0 overflow-y-auto p-6 flex flex-col gap-4 border-l border-muted/15">
+
+                <div className="flex items-center justify-between">
+                    <h2 className="text-text text-2xl font-bold">Local Meetups</h2>
+                    <a href="/events" className="text-primary text-sm hover:text-primary-dark font-medium">Explore</a>
+                </div>
+
+                {meetups.map(meetup => (
+                    <Card key={meetup.id} padding="none" className="overflow-hidden">
+                        <div className="relative h-36">
+                            <img src={meetup.photo} alt={meetup.title} className="w-full h-full object-cover" />
+                            <Badge variant="primary" className="absolute top-3 left-3">{meetup.badge}</Badge>
+                        </div>
+
+                        <div className="p-4 flex flex-col gap-3">
+                            <div>
+                                <p className="text-text font-semibold text-sm">{meetup.title}</p>
+                                <p className="text-muted text-xs mt-0.5">📍 {meetup.location}</p>
+                            </div>
+
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center">
+                                    {meetup.attendees.map((photo, i) => (
+                                        <img
+                                            key={i}
+                                            src={photo}
+                                            className="w-7 h-7 rounded-full border-2 border-surface object-cover"
+                                            style={{ marginLeft: i === 0 ? 0 : '-6px' }}
+                                        />
+                                    ))}
+                                    <div
+                                        className="w-7 h-7 rounded-full bg-bg border-2 border-surface flex items-center justify-center text-muted text-xs"
+                                        style={{ marginLeft: '-6px' }}
+                                    >
+                                        +{meetup.extra}
+                                    </div>
+                                </div>
+                                <Button variant="outline" size="sm">Join</Button>
+                            </div>
+                        </div>
+                    </Card>
+                ))}
+
+                <Button variant="ghost" fullWidth>⊕ Host a Meetup</Button>
+
+            </div>
+
+        </div>
+    );
+}

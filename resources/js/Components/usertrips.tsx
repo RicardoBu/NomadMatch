@@ -1,7 +1,7 @@
 import React from 'react';
 import { Plane, MarkerPin01 } from '@untitledui/icons';
+import { Card } from '@/Components/ui';
 
-// Dados do utilizador — substitui pelos dados reais vindos do Laravel
 type UserTripsProps = {
     currentCity:     string;
     currentCountry:  string;
@@ -24,65 +24,51 @@ export default function UserTrips({
     ],
 }: Partial<UserTripsProps>) {
     return (
-        <>
-        
         <div className="flex flex-col gap-4 w-72">
 
-            <h2 className="text-white font-semibold text-base">Your Current Trip</h2>
+            <h2 className="text-text font-semibold text-base">Your Current Trip</h2>
 
             {/* Card — viagem atual */}
-            <div className="rounded-2xl overflow-hidden bg-gray-800">
-
-                {/* Placeholder do mapa */}
-                <div className="h-32 bg-gray-700 flex items-center justify-center">
-                    <MarkerPin01 className="w-8 h-8 text-gray-500" />
+            <Card padding="none" className="overflow-hidden">
+                <div className="h-32 bg-bg flex items-center justify-center">
+                    <MarkerPin01 className="w-8 h-8 text-muted" />
                 </div>
-
-                {/* Info da cidade */}
                 <div className="p-4">
-                    <p className="text-gray-400 text-xs">Arrived {arrivedDaysAgo} days ago</p>
-                    <p className="text-white font-bold text-lg">{currentCity}, {currentCountry}</p>
+                    <p className="text-muted text-xs">Arrived {arrivedDaysAgo} days ago</p>
+                    <p className="text-text font-bold text-lg">{currentCity}, {currentCountry}</p>
                 </div>
-
-            </div>
+            </Card>
 
             {/* Card — próximo destino */}
-            <div className="rounded-2xl bg-gray-800 p-4 flex items-center gap-3">
-
-                <div className="w-9 h-9 rounded-full bg-purple-600 flex items-center justify-center shrink-0">
+            <Card padding="sm" className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center shrink-0">
                     <Plane className="w-4 h-4 text-white" />
                 </div>
-
                 <div>
-                    <p className="text-gray-400 text-xs">Next Destination</p>
-                    <p className="text-white text-sm font-medium">
+                    <p className="text-muted text-xs">Next Destination</p>
+                    <p className="text-text text-sm font-medium">
                         {nextDestination} (In {daysUntilNext} days)
                     </p>
                 </div>
-
-            </div>
+            </Card>
 
             {/* Nomads próximos */}
             <div>
-                <p className="text-gray-400 text-xs font-semibold uppercase tracking-wide mb-3">
+                <p className="text-muted text-xs font-semibold uppercase tracking-wide mb-3">
                     Active Nomads Nearby
                 </p>
-
                 <div className="flex items-center">
-                    {/* Avatares sobrepostos */}
                     {nearbyNomads.map((nomad, index) => (
                         <img
                             key={nomad.id}
                             src={nomad.photo}
                             alt="nomad"
-                            className="w-9 h-9 rounded-full border-2 border-gray-900 object-cover"
+                            className="w-9 h-9 rounded-full border-2 border-surface object-cover"
                             style={{ marginLeft: index === 0 ? 0 : '-8px' }}
                         />
                     ))}
-
-                    {/* Contador de nomads adicionais */}
                     <div
-                        className="w-9 h-9 rounded-full bg-gray-700 border-2 border-gray-900 flex items-center justify-center text-white text-xs font-medium"
+                        className="w-9 h-9 rounded-full bg-bg border-2 border-surface flex items-center justify-center text-muted text-xs font-medium"
                         style={{ marginLeft: '-8px' }}
                     >
                         +12
@@ -91,6 +77,5 @@ export default function UserTrips({
             </div>
 
         </div>
-        </>
     );
 }

@@ -5,13 +5,13 @@ import React from 'react'
 
 const mainpage = () => {
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-900">
+    <div className="flex h-screen overflow-hidden bg-bg">
 
         {/* Coluna 1 — sidebar */}
         <Sidebar />
 
         {/* Coluna 2 — cards de swipe (centro) */}
-        <div className="flex flex-1 items-center justify-center">
+        <div className="flex-1 h-full flex">
             <SlidePhotoComponent />
         </div>
 
