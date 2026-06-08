@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Link, usePage, router } from '@inertiajs/react';
 import {
     HomeLine,
     CheckDone01,
@@ -9,6 +8,13 @@ import {
     Settings01,
     LogOut01,
 } from "@untitledui/icons";
+
+// ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel) ────────
+// import { Link, usePage, router } from '@inertiajs/react';
+
+// ─── Spring Boot (ativo) ──────────────────────────────────────────────────────
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import api from '@/api';
 
 type NavItem = {
     label: string;
@@ -26,12 +32,37 @@ const navItems: NavItem[] = [
 ];
 
 export default function Sidebar() {
-    const { url, props } = usePage();
-    const nome = props.utilizador_nome as string | null;
-    const [openItem, setOpenItem] = useState<string | null>(null);
+    // ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel) ──
+    // const { url, props } = usePage();
+    // const nome = props.utilizador_nome as string | null;
+    // const isActive = (href: string) =>
+    //     href === '/' ? url === '/' : url.startsWith(href);
+
+    // ─── Spring Boot (ativo) ──────────────────────────────────────────────────
+    // O nome é guardado no localStorage após o login
+    const location = useLocation();
+    const navigate  = useNavigate();
+    const nome      = localStorage.getItem('nome');
 
     const isActive = (href: string) =>
-        href === '/' ? url === '/' : url.startsWith(href);
+        href === '/' ? location.pathname === '/' : location.pathname.startsWith(href);
+
+    const [openItem, setOpenItem] = useState<string | null>(null);
+
+    async function logout() {
+        // ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel)
+        // router.post('/logout');
+
+        // ─── Spring Boot (ativo) ──────────────────────────────────────────────
+        // Endpoint esperado: POST /api/auth/logout → 200 OK
+        try {
+            await api.post('/auth/logout');
+        } finally {
+            localStorage.removeItem('token');
+            localStorage.removeItem('nome');
+            navigate('/login');
+        }
+    }
 
     return (
         <div className="w-64 h-screen bg-surface border-r border-muted/20 flex flex-col p-4 gap-4 shrink-0">
@@ -47,8 +78,10 @@ export default function Sidebar() {
                 {navItems.map((item) => (
                     <div key={item.label}>
                         {item.href ? (
+                            // Laravel / Inertia usava: <Link href={item.href}>
+                            // React Router usa "to" em vez de "href"
                             <Link
-                                href={item.href}
+                                to={item.href}
                                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
                                     isActive(item.href)
                                         ? 'bg-primary/10 text-primary font-semibold'
@@ -106,7 +139,7 @@ export default function Sidebar() {
                 )}
 
                 <button
-                    onClick={() => router.post('/logout')}
+                    onClick={logout}
                     className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-error hover:bg-error/10 text-sm transition-colors"
                 >
                     <LogOut01 className="w-5 h-5 shrink-0" />

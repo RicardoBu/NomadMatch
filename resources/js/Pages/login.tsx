@@ -1,19 +1,41 @@
 import React, { useState } from 'react';
-import { router } from '@inertiajs/react';
 import { Button } from '@/Components/ui';
 import { Input }  from '@/Components/ui';
+
+// ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel) ────────
+// import { router } from '@inertiajs/react';
+
+// ─── Spring Boot (ativo) ──────────────────────────────────────────────────────
+import { useNavigate } from 'react-router-dom';
+import api from '@/api';
 
 export default function Login() {
     const [email,    setEmail]    = useState('');
     const [password, setPassword] = useState('');
     const [error,    setError]    = useState('');
 
-    function handleSubmit(e: React.FormEvent) {
+    // ─── Spring Boot ──────────────────────────────────────────────────────────
+    const navigate = useNavigate();
+
+    async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
         setError('');
-        router.post('/login', { email, password }, {
-            onError: () => setError('Email ou password incorretos.'),
-        });
+
+        // ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel)
+        // router.post('/login', { email, password }, {
+        //     onError: () => setError('Email ou password incorretos.'),
+        // });
+
+        // ─── Spring Boot (ativo) ──────────────────────────────────────────────
+        // Endpoint esperado: POST /api/auth/login → { token: string, nome: string }
+        try {
+            const res = await api.post('/auth/login', { email, password });
+            localStorage.setItem('token', res.data.token);
+            localStorage.setItem('nome',  res.data.nome);
+            navigate('/');
+        } catch {
+            setError('Email ou password incorretos.');
+        }
     }
 
     return (

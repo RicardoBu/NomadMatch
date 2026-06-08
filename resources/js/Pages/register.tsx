@@ -1,10 +1,29 @@
-import React from 'react';
-import { useForm } from '@inertiajs/react';
+import React, { useState } from 'react';
 import { Button } from '@/Components/ui';
 import { Input }  from '@/Components/ui';
 
+// ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel) ────────
+// import { useForm } from '@inertiajs/react';
+
+// ─── Spring Boot (ativo) ──────────────────────────────────────────────────────
+import { useNavigate } from 'react-router-dom';
+import api from '@/api';
+
 export default function Register() {
-    const { data, setData, post, processing, errors } = useForm({
+    // ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel) ──
+    // const { data, setData, post, processing, errors } = useForm({
+    //     nome:          '',
+    //     email:         '',
+    //     password:      '',
+    //     fotos:         [] as File[],
+    //     hobbies:       '',
+    //     localizacao:   '',
+    //     tempo_estadia: '',
+    //     descricao:     '',
+    // });
+
+    // ─── Spring Boot (ativo) ──────────────────────────────────────────────────
+    const [data, setData] = useState({
         nome:          '',
         email:         '',
         password:      '',
@@ -14,10 +33,42 @@ export default function Register() {
         tempo_estadia: '',
         descricao:     '',
     });
+    const [processing, setProcessing] = useState(false);
+    const [errors, setErrors]         = useState<Record<string, string>>({});
+    const navigate = useNavigate();
 
-    function handleSubmit(e: React.FormEvent) {
+    // Helper que replica a API do useForm do Inertia: setData('campo', valor)
+    function setField(field: string, value: any) {
+        setData(prev => ({ ...prev, [field]: value }));
+    }
+
+    async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
-        post('/register');
+
+        // ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel)
+        // post('/register');
+
+        // ─── Spring Boot (ativo) ──────────────────────────────────────────────
+        // Endpoint esperado: POST /api/auth/register → 201 Created
+        // Usa FormData para suportar o upload de ficheiros (fotos)
+        setProcessing(true);
+        setErrors({});
+        try {
+            const formData = new FormData();
+            Object.entries(data).forEach(([key, val]) => {
+                if (key === 'fotos') {
+                    (val as File[]).forEach(f => formData.append('fotos', f));
+                } else {
+                    formData.append(key, val as string);
+                }
+            });
+            await api.post('/auth/register', formData);
+            navigate('/login');
+        } catch (err: any) {
+            setErrors(err.response?.data?.errors ?? {});
+        } finally {
+            setProcessing(false);
+        }
     }
 
     return (
@@ -41,7 +92,7 @@ export default function Register() {
                         placeholder="Max 15 characters"
                         maxLength={15}
                         value={data.nome}
-                        onChange={e => setData('nome', e.target.value)}
+                        onChange={e => setField('nome', e.target.value)}
                         error={errors.nome}
                         required
                     />
@@ -51,7 +102,7 @@ export default function Register() {
                         type="email"
                         placeholder="exemplo@email.com"
                         value={data.email}
-                        onChange={e => setData('email', e.target.value)}
+                        onChange={e => setField('email', e.target.value)}
                         error={errors.email}
                         required
                     />
@@ -62,7 +113,7 @@ export default function Register() {
                         placeholder="6–15 characters"
                         maxLength={15}
                         value={data.password}
-                        onChange={e => setData('password', e.target.value)}
+                        onChange={e => setField('password', e.target.value)}
                         error={errors.password}
                         required
                     />
@@ -74,7 +125,7 @@ export default function Register() {
                             type="file"
                             multiple
                             accept=".jpeg,.jpg,.png,.webp"
-                            onChange={e => setData('fotos', Array.from(e.target.files ?? []))}
+                            onChange={e => setField('fotos', Array.from(e.target.files ?? []))}
                             className="w-full text-sm text-muted bg-surface border border-muted/30 rounded-[12px] px-4 py-2.5 file:mr-3 file:py-1 file:px-3 file:rounded-full file:border-0 file:bg-primary file:text-white file:text-xs cursor-pointer"
                         />
                         <p className="text-xs text-muted">JPEG, PNG, WEBP — max 5MB each</p>
@@ -87,7 +138,7 @@ export default function Register() {
                         placeholder="Max 50 characters"
                         maxLength={50}
                         value={data.hobbies}
-                        onChange={e => setData('hobbies', e.target.value)}
+                        onChange={e => setField('hobbies', e.target.value)}
                         error={errors.hobbies}
                     />
 
@@ -97,7 +148,7 @@ export default function Register() {
                         placeholder="Max 50 characters"
                         maxLength={50}
                         value={data.localizacao}
-                        onChange={e => setData('localizacao', e.target.value)}
+                        onChange={e => setField('localizacao', e.target.value)}
                         error={errors.localizacao}
                     />
 
@@ -108,7 +159,7 @@ export default function Register() {
                         min={1}
                         max={999}
                         value={data.tempo_estadia}
-                        onChange={e => setData('tempo_estadia', e.target.value)}
+                        onChange={e => setField('tempo_estadia', e.target.value)}
                         error={errors.tempo_estadia}
                     />
 
@@ -120,7 +171,7 @@ export default function Register() {
                             maxLength={200}
                             rows={3}
                             value={data.descricao}
-                            onChange={e => setData('descricao', e.target.value)}
+                            onChange={e => setField('descricao', e.target.value)}
                             className="w-full px-4 py-2.5 rounded-[12px] text-base text-text bg-surface border border-muted/30 outline-none placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none transition-all"
                         />
                         {errors.descricao && <p className="text-xs text-error">{errors.descricao}</p>}

@@ -1,7 +1,15 @@
 import { useState, useRef, useEffect } from 'react';
-import { usePage, Link } from '@inertiajs/react';
-import axios from 'axios';
 import Sidebar from '@/Components/sidebar';
+
+// ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel) ────────
+// import { usePage, Link } from '@inertiajs/react';
+// import axios from 'axios';
+
+// ─── Spring Boot (ativo) ──────────────────────────────────────────────────────
+import { useParams, Link } from 'react-router-dom';
+import api from '@/api';
+import { Client }  from '@stomp/stompjs';
+import SockJS from 'sockjs-client';
 
 // ─── Tipos ───────────────────────────────────────────────────────────────────
 
@@ -20,52 +28,85 @@ type Outro = {
     localizacao: string | null;
 };
 
-type Props = {
-    matchId: number;
-    outro: Outro;
-    mensagens: Mensagem[];
-    utilizador_id: number;
-};
+// ─── Laravel / Inertia — Props vindas do backend via Inertia::render() ────────
+// type Props = {
+//     matchId: number;
+//     outro: Outro;
+//     mensagens: Mensagem[];
+//     utilizador_id: number;
+// };
 
 const FOTO_PLACEHOLDER = 'https://i.pravatar.cc/80?img=1';
 
 // ─── Componente ───────────────────────────────────────────────────────────────
 
 export default function Chat() {
-    const { props } = usePage<Props>();
-    const { matchId, outro, utilizador_id } = props;
+    // ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel) ──
+    // const { props } = usePage<Props>();
+    // const { matchId, outro, utilizador_id } = props;
+    // const [mensagens, setMensagens] = useState<Mensagem[]>(props.mensagens);
 
-    // Estado local das mensagens — começa com as que vieram da BD
-    const [mensagens, setMensagens] = useState<Mensagem[]>(props.mensagens);
-    const [texto, setTexto]         = useState('');
-    const [enviando, setEnviando]   = useState(false);
+    // ─── Spring Boot (ativo) ──────────────────────────────────────────────────
+    // Endpoint esperado: GET /api/chat/{matchId}
+    // Resposta: { outro: Outro, mensagens: Mensagem[], utilizador_id: number }
+    const { matchId } = useParams<{ matchId: string }>();
+    const [outro,        setOutro]       = useState<Outro | null>(null);
+    const [utilizador_id, setUtilizadorId] = useState<number | null>(null);
+    const [mensagens,    setMensagens]   = useState<Mensagem[]>([]);
 
+    useEffect(() => {
+        if (!matchId) return;
+        api.get(`/chat/${matchId}`).then(res => {
+            setOutro(res.data.outro);
+            setUtilizadorId(res.data.utilizador_id);
+            setMensagens(res.data.mensagens);
+        });
+    }, [matchId]);
+
+    const [texto,    setTexto]    = useState('');
+    const [enviando, setEnviando] = useState(false);
     const bottomRef = useRef<HTMLDivElement>(null);
 
-    // Scroll automático sempre que chegam novas mensagens
     useEffect(() => {
         bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [mensagens]);
 
-    // Ouve o canal WebSocket deste match em tempo real
-    useEffect(() => {
-        // Subscreve o canal público "chat.{matchId}"
-        // Quando o outro utilizador enviar uma mensagem, Echo recebe-a aqui
-        const canal = (window as any).Echo.channel(`chat.${matchId}`);
+    // ─── WebSocket para mensagens em tempo real ───────────────────────────────
 
-        canal.listen('.MensagemEnviada', (e: { mensagem: Mensagem }) => {
-            // Só adiciona se a mensagem for do OUTRO utilizador
-            // (a nossa própria já foi adicionada quando enviámos)
-            if (e.mensagem.remetente_id !== utilizador_id) {
-                setMensagens(prev => [...prev, e.mensagem]);
-            }
+    useEffect(() => {
+        if (!matchId || utilizador_id === null) return;
+
+        // ─── Laravel Reverb (comentado — descomentar para voltar ao Laravel) ──
+        // const canal = (window as any).Echo.channel(`chat.${matchId}`);
+        // canal.listen('.MensagemEnviada', (e: { mensagem: Mensagem }) => {
+        //     if (e.mensagem.remetente_id !== utilizador_id) {
+        //         setMensagens(prev => [...prev, e.mensagem]);
+        //     }
+        // });
+        // return () => { (window as any).Echo.leave(`chat.${matchId}`); };
+
+        // ─── Spring Boot STOMP (ativo) ────────────────────────────────────────
+        // O canal é específico por match — só recebe mensagens deste chat.
+        // No Java, o controller faz: messagingTemplate.convertAndSend("/topic/chat." + matchId, mensagem)
+        const client = new Client({
+            webSocketFactory: () => new SockJS('http://localhost:8080/ws'),
+            onConnect: () => {
+                client.subscribe(`/topic/chat.${matchId}`, (frame) => {
+                    const nova: Mensagem = JSON.parse(frame.body);
+                    // Só adiciona se a mensagem for do outro utilizador
+                    // (a nossa própria já foi adicionada ao enviar)
+                    if (nova.remetente_id !== utilizador_id) {
+                        setMensagens(prev => [...prev, nova]);
+                    }
+                });
+            },
         });
 
-        // Quando sair da página, cancela a subscrição do canal
-        return () => {
-            (window as any).Echo.leave(`chat.${matchId}`);
-        };
-    }, [matchId]);
+        client.activate();
+
+        // Desliga o WebSocket quando o utilizador sai do chat
+        return () => { client.deactivate(); };
+    }, [matchId, utilizador_id]);
 
     async function enviarMensagem(e: React.FormEvent) {
         e.preventDefault();
@@ -73,18 +114,37 @@ export default function Chat() {
 
         setEnviando(true);
         try {
-            // Envia a mensagem ao backend via HTTP
-            const res = await axios.post('/mensagens', {
-                match_id: matchId,
+            // ─── Laravel (comentado — descomentar para voltar ao Laravel) ─────
+            // const res = await axios.post('/mensagens', {
+            //     match_id: matchId,
+            //     conteudo: texto.trim(),
+            // });
+
+            // ─── Spring Boot (ativo) ──────────────────────────────────────────
+            // Endpoint esperado: POST /api/chat/mensagens
+            // Body: { matchId: number, conteudo: string }
+            // Resposta: Mensagem
+            const res = await api.post('/chat/mensagens', {
+                matchId:  Number(matchId),
                 conteudo: texto.trim(),
             });
 
-            // Adiciona a mensagem respondida ao estado local sem recarregar a página
             setMensagens(prev => [...prev, res.data]);
             setTexto('');
         } finally {
             setEnviando(false);
         }
+    }
+
+    if (!outro) {
+        return (
+            <div className="flex h-screen overflow-hidden bg-bg">
+                <Sidebar />
+                <div className="flex-1 flex items-center justify-center">
+                    <p className="text-muted text-sm">A carregar...</p>
+                </div>
+            </div>
+        );
     }
 
     return (
@@ -95,9 +155,10 @@ export default function Chat() {
             {/* Área do chat */}
             <div className="flex-1 flex flex-col overflow-hidden">
 
-                {/* Cabeçalho — info do outro utilizador */}
+                {/* Cabeçalho */}
                 <div className="flex items-center gap-4 px-6 py-4 bg-surface border-b border-muted/15 shrink-0">
-                    <Link href="/matches" className="text-muted hover:text-text transition-colors text-xl">
+                    {/* Laravel / Inertia usava: <Link href="/matches"> */}
+                    <Link to="/matches" className="text-muted hover:text-text transition-colors text-xl">
                         ←
                     </Link>
 
@@ -115,7 +176,7 @@ export default function Chat() {
                     </div>
                 </div>
 
-                {/* Lista de mensagens — scrollável */}
+                {/* Lista de mensagens */}
                 <div className="flex-1 overflow-y-auto px-6 py-4 flex flex-col gap-3">
 
                     {mensagens.length === 0 && (
@@ -125,7 +186,6 @@ export default function Chat() {
                     )}
 
                     {mensagens.map(msg => {
-                        // Determina se a mensagem foi enviada pelo utilizador logado
                         const minha = msg.remetente_id === utilizador_id;
 
                         return (
@@ -133,7 +193,6 @@ export default function Chat() {
                                 key={msg.id}
                                 className={`flex ${minha ? 'justify-end' : 'justify-start'}`}
                             >
-                                {/* Avatar do outro utilizador (só nas mensagens dele) */}
                                 {!minha && (
                                     <img
                                         src={outro.foto ?? FOTO_PLACEHOLDER}
@@ -144,9 +203,7 @@ export default function Chat() {
                                 <div
                                     className={`max-w-[65%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${
                                         minha
-                                            // Mensagem minha — balão a primary
                                             ? 'bg-primary text-white rounded-br-sm'
-                                            // Mensagem do outro — balão branco
                                             : 'bg-surface text-text rounded-bl-sm shadow-sm'
                                     }`}
                                 >
@@ -159,11 +216,10 @@ export default function Chat() {
                         );
                     })}
 
-                    {/* Elemento invisível no fundo — alvo do scroll automático */}
                     <div ref={bottomRef} />
                 </div>
 
-                {/* Área de input — fixa no fundo */}
+                {/* Input */}
                 <form
                     onSubmit={enviarMensagem}
                     className="flex items-center gap-3 px-6 py-4 bg-surface border-t border-muted/15 shrink-0"

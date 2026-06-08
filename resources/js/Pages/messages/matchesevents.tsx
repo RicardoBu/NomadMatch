@@ -1,7 +1,13 @@
-import React from 'react';
-import { usePage, Link } from '@inertiajs/react';
+import React, { useState, useEffect } from 'react';
 import Sidebar from '@/Components/sidebar';
 import { Card, Badge, Button } from '@/Components/ui';
+
+// ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel) ────────
+// import { usePage, Link } from '@inertiajs/react';
+
+// ─── Spring Boot (ativo) ──────────────────────────────────────────────────────
+import { Link } from 'react-router-dom';
+import api from '@/api';
 
 // ─── Tipos ───────────────────────────────────────────────────────────────────
 
@@ -16,9 +22,9 @@ type MatchData = {
     id: number;
     outro_id: number;
     outro_nome: string;
-    outro_foto: string | null;       // null se o utilizador não tiver foto
+    outro_foto: string | null;
     outro_localizacao: string | null;
-    ultima_mensagem: UltimaMensagem | null; // null se ainda não há mensagens
+    ultima_mensagem: UltimaMensagem | null;
 };
 
 // meetups continuam como exemplo até haver tabela de eventos na BD
@@ -48,11 +54,23 @@ const FOTO_PLACEHOLDER = 'https://i.pravatar.cc/300?img=1';
 // ─── Componente ───────────────────────────────────────────────────────────────
 
 export default function MatchesEvents() {
-    // usePage() dá acesso às props enviadas pelo Laravel via Inertia
-    const { props } = usePage<{ matches: MatchData[] }>();
-    const matches = props.matches; // array real vindo da BD
+    // ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel) ──
+    // const { props } = usePage<{ matches: MatchData[] }>();
+    // const matches = props.matches;
+    // const userId = usePage<{ utilizador_id: number }>().props.utilizador_id;
 
-    const userId = usePage<{ utilizador_id: number }>().props.utilizador_id;
+    // ─── Spring Boot (ativo) ──────────────────────────────────────────────────
+    // Endpoint esperado: GET /api/matches
+    // Resposta: { matches: MatchData[], utilizador_id: number }
+    const [matches, setMatches] = useState<MatchData[]>([]);
+    const [userId,  setUserId]  = useState<number | null>(null);
+
+    useEffect(() => {
+        api.get('/matches').then(res => {
+            setMatches(res.data.matches);
+            setUserId(res.data.utilizador_id);
+        });
+    }, []);
 
     return (
         <div className="flex h-screen overflow-hidden bg-bg">
@@ -62,7 +80,7 @@ export default function MatchesEvents() {
             {/* Coluna 2 — matches e mensagens */}
             <div className="flex-1 overflow-y-auto p-8 flex flex-col gap-8">
 
-                {/* New Matches — fotos das pessoas com quem houve match */}
+                {/* New Matches */}
                 <section>
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="text-text text-2xl font-bold">New Matches</h2>
@@ -78,14 +96,12 @@ export default function MatchesEvents() {
                                     key={match.id}
                                     className="relative w-56 h-72 rounded-2xl overflow-hidden shadow-[0_1px_4px_0_rgb(0_0_0/0.06),0_4px_16px_0_rgb(0_0_0/0.06)] shrink-0 cursor-pointer"
                                 >
-                                    {/* Foto real do utilizador (ou placeholder se não tiver) */}
                                     <img
                                         src={match.outro_foto ?? FOTO_PLACEHOLDER}
                                         alt={match.outro_nome}
                                         className="w-full h-full object-cover"
                                     />
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-
                                     <div className="absolute bottom-4 left-4">
                                         <p className="text-white font-bold text-lg">{match.outro_nome}</p>
                                         {match.outro_localizacao && (
@@ -98,11 +114,10 @@ export default function MatchesEvents() {
                     )}
                 </section>
 
-                {/* Messages — última mensagem de cada match */}
+                {/* Messages */}
                 <section>
                     <div className="flex items-center gap-3 mb-4">
                         <h2 className="text-text text-2xl font-bold">Messages</h2>
-                        {/* Conta quantas mensagens não lidas existem */}
                         {matches.filter(m => m.ultima_mensagem && !m.ultima_mensagem.lida && m.ultima_mensagem.remetente_id !== userId).length > 0 && (
                             <Badge variant="secondary">
                                 {matches.filter(m => m.ultima_mensagem && !m.ultima_mensagem.lida && m.ultima_mensagem.remetente_id !== userId).length} New
@@ -115,23 +130,22 @@ export default function MatchesEvents() {
                     ) : (
                         <div className="flex flex-col gap-3">
                             {matches.map(msg => {
-                                // mensagem não lida = enviada pelo outro e ainda não lida
                                 const naoLida = msg.ultima_mensagem
                                     && !msg.ultima_mensagem.lida
                                     && msg.ultima_mensagem.remetente_id !== userId;
 
                                 return (
-                                    // Link para o chat deste match — navega para /chat/{id}
+                                    // Laravel / Inertia usava: <Link href={`/chat/${msg.id}`}>
+                                    // React Router usa "to" em vez de "href"
                                     <Link
                                         key={msg.id}
-                                        href={`/chat/${msg.id}`}
+                                        to={`/chat/${msg.id}`}
                                         className={`flex items-center gap-4 p-4 rounded-2xl transition-colors ${
                                             naoLida
                                                 ? 'bg-surface border border-primary/30 shadow-[0_1px_4px_0_rgb(0_0_0/0.06)]'
                                                 : 'bg-surface hover:bg-bg shadow-[0_1px_4px_0_rgb(0_0_0/0.04)]'
                                         }`}
                                     >
-                                        {/* Avatar */}
                                         <div className="relative shrink-0">
                                             <img
                                                 src={msg.outro_foto ?? FOTO_PLACEHOLDER}
@@ -143,7 +157,6 @@ export default function MatchesEvents() {
                                             )}
                                         </div>
 
-                                        {/* Texto */}
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center justify-between mb-0.5">
                                                 <p className={`text-sm font-semibold ${naoLida ? 'text-text' : 'text-text/80'}`}>
@@ -156,7 +169,6 @@ export default function MatchesEvents() {
                                                 )}
                                             </div>
                                             <p className="text-muted text-sm truncate">
-                                                {/* Se não há mensagens ainda, mostra placeholder */}
                                                 {msg.ultima_mensagem?.conteudo ?? 'Começar a conversa...'}
                                             </p>
                                         </div>
@@ -169,7 +181,7 @@ export default function MatchesEvents() {
 
             </div>
 
-            {/* Coluna 3 — meetups (ainda exemplo, sem dados reais) */}
+            {/* Coluna 3 — meetups */}
             <div className="w-80 shrink-0 overflow-y-auto p-6 flex flex-col gap-4 border-l border-muted/15">
 
                 <div className="flex items-center justify-between">

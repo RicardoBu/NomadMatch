@@ -20,6 +20,7 @@
     },
     "dependencies": {
         "@inertiajs/react": "^2.0.0",
+        "@stomp/stompjs": "^7.3.0",
         "@tailwindcss/typography": "^0.5.19",
         "@untitledui/icons": "^0.0.22",
         "framer-motion": "^12.40.0",
@@ -27,6 +28,8 @@
         "react-aria": "^3.48.0",
         "react-aria-components": "^1.17.0",
         "react-dom": "^19.2.6",
+        "react-router-dom": "^7.16.0",
+        "sockjs-client": "^1.6.1",
         "tailwind-merge": "^3.6.0",
         "tailwindcss-animate": "^1.0.7",
         "tailwindcss-react-aria-components": "^2.1.0"

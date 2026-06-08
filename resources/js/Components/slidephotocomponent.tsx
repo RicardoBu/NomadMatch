@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import { motion, useMotionValue, useTransform } from 'framer-motion';
 import { Heart, XClose } from '@untitledui/icons';
-import axios from 'axios';
+
+// ─── Laravel (comentado — descomentar para voltar ao Laravel) ─────────────────
+// import axios from 'axios';
+
+// ─── Spring Boot (ativo) ──────────────────────────────────────────────────────
+import api from '@/api';
 
 type CardData = {
     id: number;
@@ -11,13 +16,15 @@ type CardData = {
     photo: string;
 };
 
+// Dados de exemplo — quando o backend estiver pronto, buscar via:
+// GET /api/perfis → CardData[]
 const initialCards: CardData[] = [
-    { id: 1, name: 'Ricardo',  age: 26, location: 'Porto',    photo: 'https://i.pravatar.cc/400?img=47' },
-    { id: 2, name: 'Maria', age: 29, location: 'Porto', photo: 'https://i.pravatar.cc/400?img=45' },
-    { id: 3, name: 'Mia',   age: 24, location: 'Porto, PT',     photo: 'https://i.pravatar.cc/400?img=44' },
+    { id: 1, name: 'Ricardo', age: 26, location: 'Porto',   photo: 'https://i.pravatar.cc/400?img=47' },
+    { id: 2, name: 'Maria',   age: 29, location: 'Porto',   photo: 'https://i.pravatar.cc/400?img=45' },
+    { id: 3, name: 'Mia',     age: 24, location: 'Porto, PT', photo: 'https://i.pravatar.cc/400?img=44' },
 ];
 
-// ─── Card individual ────────────────────────────────────────────────────────
+// ─── Card individual ──────────────────────────────────────────────────────────
 
 type SwipeCardProps = {
     card: CardData;
@@ -66,7 +73,7 @@ function SwipeCard({ card, onSwipe }: SwipeCardProps) {
     );
 }
 
-// ─── Modal de match ──────────────────────────────────────────────────────────
+// ─── Modal de match ───────────────────────────────────────────────────────────
 
 function MatchModal({ perfil, onClose }: { perfil: CardData; onClose: () => void }) {
     return (
@@ -76,7 +83,6 @@ function MatchModal({ perfil, onClose }: { perfil: CardData; onClose: () => void
                 animate={{ scale: 1, opacity: 1 }}
                 className="bg-surface rounded-3xl p-8 flex flex-col items-center gap-5 shadow-2xl max-w-sm w-full mx-4"
             >
-                {/* Avatares sobrepostos */}
                 <div className="flex items-center justify-center">
                     <img src="https://i.pravatar.cc/80?img=11" className="w-20 h-20 rounded-full border-4 border-surface object-cover" />
                     <img src={perfil.photo} className="w-20 h-20 rounded-full border-4 border-surface object-cover -ml-4" />
@@ -106,10 +112,10 @@ function MatchModal({ perfil, onClose }: { perfil: CardData; onClose: () => void
     );
 }
 
-// ─── Stack de cards ─────────────────────────────────────────────────────────
+// ─── Stack de cards ───────────────────────────────────────────────────────────
 
 export default function SlidePhotoComponent() {
-    const [cards, setCards]           = useState(initialCards);
+    const [cards,      setCards]      = useState(initialCards);
     const [matchPerfil, setMatchPerfil] = useState<CardData | null>(null);
 
     async function handleSwipe(direction: 'left' | 'right') {
@@ -117,20 +123,25 @@ export default function SlidePhotoComponent() {
         setCards(prev => prev.slice(1));
 
         if (direction === 'right') {
-            const api = axios.create( {
-                
-            })
-            // try {
-            //     const token = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content;
-            //     const res = await axios.post('/likes', { perfil_id: cardAtual.id }, {
-            //         headers: { 'X-CSRF-TOKEN': token },
-            //     });
-            //     if (res.data.match) {
-            //         setMatchPerfil(cardAtual);
-            //     }
-            // } catch {
-            //     // falha silenciosa — o swipe visual já aconteceu
-            // }
+            try {
+                // ─── Laravel (comentado — descomentar para voltar ao Laravel) ─
+                // const token = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content;
+                // const res = await axios.post('/likes', { perfil_id: cardAtual.id }, {
+                //     headers: { 'X-CSRF-TOKEN': token },
+                // });
+
+                // ─── Spring Boot (ativo) ──────────────────────────────────────
+                // Endpoint esperado: POST /api/likes
+                // Body: { perfilId: number }
+                // Resposta: { match: boolean }
+                const res = await api.post('/likes', { perfilId: cardAtual.id });
+
+                if (res.data.match) {
+                    setMatchPerfil(cardAtual);
+                }
+            } catch {
+                // falha silenciosa — o swipe visual já aconteceu
+            }
         }
     }
 
