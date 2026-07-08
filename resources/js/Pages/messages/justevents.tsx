@@ -81,7 +81,14 @@ export default function JustEvents() {
         setGoingState(prev => ({ ...prev, [id]: !prev[id] }));
 
     return (
-        <div className="flex h-screen overflow-hidden bg-bg">
+        <div className="flex h-screen overflow-hidden bg-bg"
+        style={{
+                    backgroundImage: "url('storage/fotos/nomadmatch_logo.png')",
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                    opacity: 0.58,
+                    filter: "saturate(1.1) contrast(1.05)",
+                }}>
 
             {/* Coluna 1 — sidebar */}
             <Sidebar />

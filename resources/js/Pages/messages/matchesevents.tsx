@@ -66,14 +66,32 @@ export default function MatchesEvents() {
     const [userId,  setUserId]  = useState<number | null>(null);
 
     useEffect(() => {
-        api.get('/matches').then(res => {
-            setMatches(res.data.matches);
-            setUserId(res.data.utilizador_id);
+    api.get('/matches')
+        .then(res => {
+            // Se res.data.matches for nulo/undefined, usa um array vazio []
+            setMatches(res.data.matches || []);
+            if(res.data.matches.length === 0) {
+                console.log("Não há matches disponíveis.");
+            }
+            setUserId(res.data.utilizador_id || null);
+
+        })
+        .catch(err => {
+            console.error("Erro ao procurar matches:", err);
+            setMatches([]); // Garante que não fica undefined no erro
         });
-    }, []);
+}, []);
 
     return (
-        <div className="flex h-screen overflow-hidden bg-bg">
+        <div className="flex h-screen overflow-hidden bg-bg"
+        
+        style={{
+                    backgroundImage: "url('storage/fotos/nomadmatch_logo.png')",
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                    opacity: 0.58,
+                    filter: "saturate(1.1) contrast(1.05)",
+                }}>
 
             <Sidebar />
 

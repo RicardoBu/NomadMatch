@@ -62,7 +62,7 @@ export default function Register() {
                     formData.append(key, val as string);
                 }
             });
-            await api.post('/auth/register', formData);
+            await api.post('/utilizadores', formData);
             navigate('/login');
         } catch (err: any) {
             setErrors(err.response?.data?.errors ?? {});
@@ -72,7 +72,13 @@ export default function Register() {
     }
 
     return (
-        <div className="min-h-screen bg-bg flex items-center justify-center py-10 px-6">
+        <div className="min-h-screen bg-bg flex items-center justify-center py-10 px-6"
+        style= {{ backgroundImage: "url('storage/fotos/nomadmatch_logo.png')",
+         backgroundSize: 'cover', 
+         backgroundPosition: 'center' ,
+          opacity: 0.58,
+           filter: "saturate(1.1) contrast(1.05)"
+          }}>
 
             <div className="flex flex-col items-center w-full max-w-sm gap-8">
 

@@ -56,7 +56,7 @@ export default function Chat() {
 
     useEffect(() => {
         if (!matchId) return;
-        api.get(`/chat/${matchId}`).then(res => {
+        api.get(`/mensagens/match/${matchId}`).then(res => {
             setOutro(res.data.outro);
             setUtilizadorId(res.data.utilizador_id);
             setMensagens(res.data.mensagens);

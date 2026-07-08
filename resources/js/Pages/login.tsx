@@ -30,8 +30,10 @@ export default function Login() {
         // Endpoint esperado: POST /api/auth/login → { token: string, nome: string }
         try {
             const res = await api.post('/auth/login', { email, password });
+            console.log("Resposta do Java no Login:", res.data);
             localStorage.setItem('token', res.data.token);
             localStorage.setItem('nome',  res.data.nome);
+            localStorage.setItem('utilizador_id', res.data.id); // Armazena o ID do utilizador logado
             navigate('/');
         } catch {
             setError('Email ou password incorretos.');
@@ -39,13 +41,29 @@ export default function Login() {
     }
 
     return (
-        <div className="flex h-screen items-center justify-center bg-bg">
+        <div className="flex h-screen items-center justify-center bg-bg relative overflow-hidden">
 
-            <div className="flex flex-col items-center w-full max-w-sm px-6 gap-8">
+            {/* Background logo image (Option B) */}
+            <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                    backgroundImage: "url('storage/fotos/nomadmatch_logo.png')",
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                    opacity: 0.58,
+                    filter: "saturate(1.1) contrast(1.05)",
+                }}
+            />
+
+            {/* Darken layer to keep form readable */}
+            <div aria-hidden="true" className="absolute inset-0 pointer-events-none bg-bg opacity-70" />
+
+            <div className="relative flex flex-col items-center w-full max-w-sm px-6 gap-8">
 
                 {/* Logo */}
                 <div className="flex flex-col items-center gap-3">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-r from-primary to-secondary" />
+                    {/* <div className="w-12 h-12 rounded-full bg-gradient-to-r from-primary to-secondary" /> */}
                     <h1 className="text-text text-2xl font-bold">NomadMatch</h1>
                     <p className="text-muted text-sm">Welcome back. Sign in to continue.</p>
                 </div>

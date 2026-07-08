@@ -69,7 +69,11 @@ export default function Sidebar() {
 
             {/* Logo */}
             <div className="flex items-center gap-3 px-2 py-1">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-r from-primary to-secondary shrink-0" />
+                <img
+                    src="storage/fotos/nomadmatch_logo.png"
+                    alt="NomadMatch logo"
+                    className="w-8 h-8 rounded-full object-cover shrink-0"
+                />
                 <span className="font-bold text-text text-base">NomadMatch</span>
             </div>
 
