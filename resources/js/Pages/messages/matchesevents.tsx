@@ -11,12 +11,12 @@ import api from '@/api';
 
 // ─── Tipos ───────────────────────────────────────────────────────────────────
 
-type UltimaMensagem = {
-    conteudo: string;
-    created_at: string;
-    lida: boolean;
-    remetente_id: number;
-};
+// type UltimaMensagem = {
+//     conteudo: string;
+//     created_at: string;
+//     lida: boolean;
+//     remetente_id: number;
+// };
 
 type MatchData = {
     id: number;
@@ -24,7 +24,7 @@ type MatchData = {
     outro_nome: string;
     outro_foto: string | null;
     outro_localizacao: string | null;
-    ultima_mensagem: UltimaMensagem | null;
+    ultima_mensagem: string | null;
 };
 
 // meetups continuam como exemplo até haver tabela de eventos na BD
@@ -34,7 +34,7 @@ const meetups = [
         title: 'Digital Nomad Rooftop Mixer',
         location: 'Sky Bar, Berlin',
         badge: 'TONIGHT',
-        photo: 'https://images.unsplash.com/photo-1519671282429-b44b82b1e5af?w=400&q=80',
+        photo: 'storage/fotos/rooftop.jpg',
         attendees: ['https://i.pravatar.cc/32?img=11', 'https://i.pravatar.cc/32?img=22'],
         extra: 12,
     },
@@ -89,7 +89,7 @@ export default function MatchesEvents() {
                     backgroundImage: "url('storage/fotos/nomadmatch_logo.png')",
                     backgroundSize: "cover",
                     backgroundPosition: "center",
-                    opacity: 0.58,
+                    opacity: 1,
                     filter: "saturate(1.1) contrast(1.05)",
                 }}>
 
@@ -102,7 +102,7 @@ export default function MatchesEvents() {
                 <section>
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="text-text text-2xl font-bold">New Matches</h2>
-                        <a href="#" className="text-primary text-sm hover:text-primary-dark font-medium">View All</a>
+                        <a href="#" className="px-3 py-1 rounded-full bg-white/20 border border-white/30 text-sm font-medium text-primary hover:bg-white/40">View All</a>
                     </div>
 
                     {matches.length === 0 ? (
@@ -134,23 +134,23 @@ export default function MatchesEvents() {
 
                 {/* Messages */}
                 <section>
-                    <div className="flex items-center gap-3 mb-4">
+                    {/* <div className="flex items-center gap-3 mb-4">
                         <h2 className="text-text text-2xl font-bold">Messages</h2>
-                        {matches.filter(m => m.ultima_mensagem && !m.ultima_mensagem.lida && m.ultima_mensagem.remetente_id !== userId).length > 0 && (
+                        {matches.filter(m => m.ultima_mensagem  !== userId).length > 0 && (
                             <Badge variant="secondary">
-                                {matches.filter(m => m.ultima_mensagem && !m.ultima_mensagem.lida && m.ultima_mensagem.remetente_id !== userId).length} New
+                                {matches.filter(m => m.ultima_mensagem  !== userId).length} New
                             </Badge>
                         )}
-                    </div>
+                    </div> */}
 
                     {matches.length === 0 ? (
                         <p className="text-muted text-sm">Sem mensagens ainda.</p>
                     ) : (
                         <div className="flex flex-col gap-3">
                             {matches.map(msg => {
+                                console.log(msg);
                                 const naoLida = msg.ultima_mensagem
-                                    && !msg.ultima_mensagem.lida
-                                    && msg.ultima_mensagem.remetente_id !== userId;
+                                    !== userId;
 
                                 return (
                                     // Laravel / Inertia usava: <Link href={`/chat/${msg.id}`}>
@@ -180,14 +180,14 @@ export default function MatchesEvents() {
                                                 <p className={`text-sm font-semibold ${naoLida ? 'text-text' : 'text-text/80'}`}>
                                                     {msg.outro_nome}
                                                 </p>
-                                                {msg.ultima_mensagem && (
+                                                {/* {msg.ultima_mensagem && (
                                                     <p className="text-muted text-xs shrink-0">
                                                         {msg.ultima_mensagem.created_at}
                                                     </p>
-                                                )}
+                                                )} */}
                                             </div>
                                             <p className="text-muted text-sm truncate">
-                                                {msg.ultima_mensagem?.conteudo ?? 'Começar a conversa...'}
+                                                {msg.ultima_mensagem ?? 'Começar a conversa...'}
                                             </p>
                                         </div>
                                     </Link>
@@ -204,7 +204,7 @@ export default function MatchesEvents() {
 
                 <div className="flex items-center justify-between">
                     <h2 className="text-text text-2xl font-bold">Local Meetups</h2>
-                    <a href="/events" className="text-primary text-sm hover:text-primary-dark font-medium">Explore</a>
+                    <a href="/events" className="px-3 py-1 rounded-full bg-white/20 text-xs font-bold text-primary tracking-wide hover:bg-primary/30">Explore</a>
                 </div>
 
                 {meetups.map(meetup => (
@@ -243,7 +243,7 @@ export default function MatchesEvents() {
                     </Card>
                 ))}
 
-                <Button variant="ghost" fullWidth>⊕ Host a Meetup</Button>
+                <Button variant="primary" fullWidth>⊕ Host a Meetup</Button>
 
             </div>
 

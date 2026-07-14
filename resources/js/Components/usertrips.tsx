@@ -24,15 +24,16 @@ export default function UserTrips({
     ],
 }: Partial<UserTripsProps>) {
     return (
-        <div className="flex flex-col gap-4 w-72">
+        <div className="flex flex-col gap-4 w-72"
+         >
 
             <h2 className="text-text font-semibold text-base">Your Current Trip</h2>
 
             {/* Card — viagem atual */}
             <Card padding="none" className="overflow-hidden">
-                <div className="h-32 bg-bg flex items-center justify-center">
+                {/* <div className="h-32 bg-bg flex items-center justify-center">
                     <MarkerPin01 className="w-8 h-8 text-muted" />
-                </div>
+                </div> */}
                 <div className="p-4">
                     <p className="text-muted text-xs">Arrived {arrivedDaysAgo} days ago</p>
                     <p className="text-text font-bold text-lg">{currentCity}, {currentCountry}</p>

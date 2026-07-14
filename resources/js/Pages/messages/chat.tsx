@@ -28,23 +28,14 @@ type Outro = {
     localizacao: string | null;
 };
 
-// ─── Laravel / Inertia — Props vindas do backend via Inertia::render() ────────
-// type Props = {
-//     matchId: number;
-//     outro: Outro;
-//     mensagens: Mensagem[];
-//     utilizador_id: number;
-// };
+
 
 const FOTO_PLACEHOLDER = 'https://i.pravatar.cc/80?img=1';
 
 // ─── Componente ───────────────────────────────────────────────────────────────
 
 export default function Chat() {
-    // ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel) ──
-    // const { props } = usePage<Props>();
-    // const { matchId, outro, utilizador_id } = props;
-    // const [mensagens, setMensagens] = useState<Mensagem[]>(props.mensagens);
+  
 
     // ─── Spring Boot (ativo) ──────────────────────────────────────────────────
     // Endpoint esperado: GET /api/chat/{matchId}
@@ -76,14 +67,7 @@ export default function Chat() {
     useEffect(() => {
         if (!matchId || utilizador_id === null) return;
 
-        // ─── Laravel Reverb (comentado — descomentar para voltar ao Laravel) ──
-        // const canal = (window as any).Echo.channel(`chat.${matchId}`);
-        // canal.listen('.MensagemEnviada', (e: { mensagem: Mensagem }) => {
-        //     if (e.mensagem.remetente_id !== utilizador_id) {
-        //         setMensagens(prev => [...prev, e.mensagem]);
-        //     }
-        // });
-        // return () => { (window as any).Echo.leave(`chat.${matchId}`); };
+       
 
         // ─── Spring Boot STOMP (ativo) ────────────────────────────────────────
         // O canal é específico por match — só recebe mensagens deste chat.
@@ -114,19 +98,12 @@ export default function Chat() {
 
         setEnviando(true);
         try {
-            // ─── Laravel (comentado — descomentar para voltar ao Laravel) ─────
-            // const res = await axios.post('/mensagens', {
-            //     match_id: matchId,
-            //     conteudo: texto.trim(),
-            // });
-
-            // ─── Spring Boot (ativo) ──────────────────────────────────────────
-            // Endpoint esperado: POST /api/chat/mensagens
-            // Body: { matchId: number, conteudo: string }
+            
             // Resposta: Mensagem
-            const res = await api.post('/chat/mensagens', {
+            const res = await api.post('/mensagens', {
                 matchId:  Number(matchId),
                 conteudo: texto.trim(),
+                remetente_id: utilizador_id
             });
 
             setMensagens(prev => [...prev, res.data]);

@@ -198,12 +198,33 @@ export default function SlidePhotoComponent() {
     }
 
     if (cards.length === 0) {
-        return (
-            <div className="flex items-center justify-center w-full h-full text-muted">
-                Sem mais perfis por agora
-            </div>
-        );
-    }
+    return (
+        <div className="flex items-center justify-center w-full h-full p-8">
+            <motion.div 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-surface/80 backdrop-blur-md border border-muted/20 rounded-3xl p-8 max-w-sm w-full text-center flex flex-col items-center gap-5 shadow-[0_8px_32px_0_rgba(0,0,0,0.08)]"
+            >
+                {/* Badge ou Elemento Visual de Destaque */}
+                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center animate-pulse">
+                    <span className="text-2xl">✨</span>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                    <span className="self-center bg-primary/10 text-primary text-[11px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full w-fit">
+                        Descoberta Concluída
+                    </span>
+                    <h3 className="text-text font-bold text-lg mt-1">
+                        Sem mais perfis por agora
+                    </h3>
+                    
+                </div>
+
+                
+            </motion.div>
+        </div>
+    );
+}
 
     return (
         <>
