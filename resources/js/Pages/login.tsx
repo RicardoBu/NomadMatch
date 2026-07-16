@@ -21,10 +21,6 @@ export default function Login() {
         e.preventDefault();
         setError('');
 
-        // ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel)
-        // router.post('/login', { email, password }, {
-        //     onError: () => setError('Email ou password incorretos.'),
-        // });
 
         // ─── Spring Boot (ativo) ──────────────────────────────────────────────
         // Endpoint esperado: POST /api/auth/login → { token: string, nome: string }

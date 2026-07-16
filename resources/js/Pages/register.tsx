@@ -2,26 +2,14 @@ import React, { useState } from 'react';
 import { Button } from '@/Components/ui';
 import { Input }  from '@/Components/ui';
 
-// ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel) ────────
-// import { useForm } from '@inertiajs/react';
+
 
 // ─── Spring Boot (ativo) ──────────────────────────────────────────────────────
 import { useNavigate } from 'react-router-dom';
 import api from '@/api';
 
 export default function Register() {
-    // ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel) ──
-    // const { data, setData, post, processing, errors } = useForm({
-    //     nome:          '',
-    //     email:         '',
-    //     password:      '',
-    //     fotos:         [] as File[],
-    //     hobbies:       '',
-    //     localizacao:   '',
-    //     tempo_estadia: '',
-    //     descricao:     '',
-    // });
-
+   
     // ─── Spring Boot (ativo) ──────────────────────────────────────────────────
     const [data, setData] = useState({
         nome:          '',
@@ -45,9 +33,7 @@ export default function Register() {
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
 
-        // ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel)
-        // post('/register');
-
+        
         // ─── Spring Boot (ativo) ──────────────────────────────────────────────
         // Endpoint esperado: POST /api/auth/register → 201 Created
         // Usa FormData para suportar o upload de ficheiros (fotos)
