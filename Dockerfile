@@ -1,7 +1,7 @@
 # Usar a imagem oficial do PHP com Apache
 FROM php:8.2-apache
 
-# Instalar dependências do sistema e extensões PHP necessárias para o Laravel
+# Instalar dependências do sistema, extensões PHP e o comando curl
 RUN apt-get update && apt-get install -y \
     libpng-dev \
     libjpeg-dev \
@@ -12,6 +12,10 @@ RUN apt-get update && apt-get install -y \
     curl \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install pdo_mysql gd bcmath
+
+# --- [NOVO] Instalar o Node.js e o NPM (necessários para o Vite / React) ---
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y explosives nodejs
 
 # Ativar o módulo mod_rewrite do Apache (essencial para as rotas do Laravel)
 RUN a2enmod rewrite
@@ -32,6 +36,10 @@ WORKDIR /var/www/html
 
 # Instalar as dependências do PHP (Composer) sem pacotes de desenvolvimento
 RUN composer install --no-interaction --optimize-autoloader --no-dev
+
+# --- [NOVO] Instalar dependências do React e gerar o Build do Vite (manifest.json) ---
+RUN npm install
+RUN npm run build
 
 # Dar permissões corretas para as pastas do Laravel conseguirem escrever logs e cache
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
