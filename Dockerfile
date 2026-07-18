@@ -15,7 +15,7 @@ RUN apt-get update && apt-get install -y \
 
 # --- [NOVO] Instalar o Node.js e o NPM (necessários para o Vite / React) ---
 RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
-    && apt-get install -y explosives nodejs
+    && apt-get install -y  nodejs
 
 # Ativar o módulo mod_rewrite do Apache (essencial para as rotas do Laravel)
 RUN a2enmod rewrite
