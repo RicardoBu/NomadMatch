@@ -3,7 +3,7 @@ import axios from 'axios';
 // ─── Spring Boot (ativo) ──────────────────────────────────────────────────────
 const api = axios.create({
     // baseURL: 'http://localhost:8080/api',
-    baseURL: 'https://nomadmatch-java.onrender.com',
+    baseURL: 'https://nomadmatch-java.onrender.com/api',
 });
 
 // ─── Laravel (comentado — descomentar para voltar ao Laravel) ─────────────────
