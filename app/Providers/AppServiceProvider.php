@@ -13,9 +13,9 @@ class AppServiceProvider extends ServiceProvider
     {
 
     // Se o site não estiver a correr no teu PC local, força o HTTPS
-        if (config('app.env') !== 'local') {
-            URL::forceScheme('https');
-        }
+        // if (config('app.env') !== 'local') {
+        //     URL::forceScheme('https');
+        // }
         // Partilha os dados do utilizador logado com todas as páginas Inertia
         Inertia::share([
             'utilizador_nome' => fn () => session('utilizador_nome'),
