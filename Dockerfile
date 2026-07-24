@@ -1,51 +1,47 @@
-# Usar a imagem oficial do PHP com Apache
-FROM php:8.2-apache
+# ─── ETAPA 1: Compilar o React / Vite ─────────────────────────────────────────
+FROM node:20-alpine AS builder
 
-# Instalar dependências do sistema, extensões PHP e o comando curl
-RUN apt-get update && apt-get install -y \
-    libpng-dev \
-    libjpeg-dev \
-    libfreetype6-dev \
-    zip \
-    unzip \
-    git \
-    curl \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install pdo_mysql gd bcmath
+WORKDIR /app
 
-# --- [NOVO] Instalar o Node.js e o NPM (necessários para o Vite / React) ---
-RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
-    && apt-get install -y  nodejs
+# Copia os ficheiros de dependências
+COPY package*.json ./
 
-# Ativar o módulo mod_rewrite do Apache (essencial para as rotas do Laravel)
-RUN a2enmod rewrite
-
-# Alterar a pasta pública do Apache para apontar para a pasta public do Laravel
-ENV APACHE_DOCUMENT_ROOT /var/www/html/public
-RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf
-RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
-
-# Instalar o Composer (gestor de pacotes do PHP)
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-
-# Copiar o código do projeto para dentro do contentor
-COPY . /var/www/html
-
-# Definir a pasta de trabalho
-WORKDIR /var/www/html
-
-# Instalar as dependências do PHP (Composer) sem pacotes de desenvolvimento
-RUN composer install --no-interaction --optimize-autoloader --no-dev
-
-# --- [NOVO] Instalar dependências do React e gerar o Build do Vite (manifest.json) ---
+# Instala as dependências
 RUN npm install
+
+# Copia todo o código-fonte (incluindo src, public, index.html, etc.)
+COPY . .
+
+# Compila o projeto (cria a pasta /app/dist)
 RUN npm run build
 
-# Dar permissões corretas para as pastas do Laravel conseguirem escrever logs e cache
-RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
-# Expor a porta que o Render vai usar
+# ─── ETAPA 2: Servir os ficheiros estáticos com Nginx ─────────────────────────
+FROM nginx:alpine
+
+# Copia os ficheiros estáticos compilados da ETAPA 1 para a pasta do Nginx
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+# Configuração do Nginx para suportar as rotas do React Router (SPA)
+# Se o utilizador fizer refresh em /main, /matches, etc., redireciona para o index.html
+RUN echo 'server { \
+    listen 80; \
+    location / { \
+        root /usr/share/nginx/html; \
+        index index.html index.htm; \
+        try_files $uri $uri/ /index.html; \
+    } \
+}' > /etc/apache2/sites-available/default.conf 2>/dev/null || echo 'server { \
+    listen 80; \
+    location / { \
+        root /usr/share/nginx/html; \
+        index index.html index.htm; \
+        try_files $uri $uri/ /index.html; \
+    } \
+}' > /etc/nginx/conf.d/default.conf
+
+# Expor a porta 80
 EXPOSE 80
 
-# Comando para iniciar o Apache
-CMD ["apache2-foreground"]
+# Iniciar o Nginx em primeiro plano
+CMD ["nginx", "-g", "daemon off;"]
