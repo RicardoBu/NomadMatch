@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+
+    <!-- FIX PARA SOCKJS / NODE GLOBALS NO VITE -->
+  <script>
+    window.global = window;
+  </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NomadMatch</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- Aponta para o teu ficheiro principal dentro da pasta src -->
+    <script type="module" src="src/js/app.jsx"></script> 
+  </body>
+</html>

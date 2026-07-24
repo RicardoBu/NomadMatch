@@ -1,27 +1,22 @@
 import { defineConfig } from 'vite';
-import laravel from 'laravel-vite-plugin';
-import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 
 export default defineConfig({
-    plugins: [
-        laravel({
-            input: ['resources/css/app.css', 'resources/js/app.jsx'],
-            refresh: true,
-        }),
-        react(),
-        tailwindcss(),
-    ],
-    resolve: {
-        alias: [
-            { find: '@/components', replacement: path.resolve(__dirname, 'resources/js/Components') },
-            { find: '@', replacement: path.resolve(__dirname, 'resources/js') },
-        ],
+  plugins: [
+    react(),
+    tailwindcss(),
+
+  ],
+  define: {
+    // Define 'global' como 'window' no browser
+    global: 'window',
+  },
+  resolve: {
+    alias: {
+      // Define o @/ para apontar para a tua pasta de código
+      '@': path.resolve(__dirname, './src/js'),
     },
-    server: {
-        watch: {
-            ignored: ['**/storage/framework/views/**'],
-        },
-    },
+  },
 });
