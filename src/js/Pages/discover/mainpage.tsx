@@ -6,7 +6,7 @@ import React from 'react'
 const mainpage = () => {
   return (
     <div className="flex h-screen overflow-hidden bg-bg" style={{
-      backgroundImage: "url('storage/fotos/nomadmatch_logo.png')"
+      backgroundImage: "url('public/images/nomadmatch_logo.png')"
     }}>
 
         {/* Coluna 1 — sidebar */}

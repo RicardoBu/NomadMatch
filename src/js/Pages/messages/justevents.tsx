@@ -12,7 +12,7 @@ const events = [
         location: "Sky Bar, Berlin",
         date: "Tonight · 8:00 PM",
         badge: "TONIGHT",
-        photo: "storage/fotos/rooftop.jpg",
+        photo: "public/images/rooftop.jpg",
         attendees: [
             "https://i.pravatar.cc/32?img=11",
             "https://i.pravatar.cc/32?img=22",
@@ -119,7 +119,7 @@ export default function JustEvents() {
         <div
             className="flex h-screen overflow-hidden bg-bg"
             style={{
-                backgroundImage: "url('storage/fotos/nomadmatch_logo.png')",
+                backgroundImage: "url('public/images/nomadmatch_logo.png')",
                 backgroundSize: "cover",
                 backgroundPosition: "center",
                 opacity: 1,
