@@ -86,7 +86,7 @@ export default function MatchesEvents() {
         <div className="flex h-screen overflow-hidden bg-bg"
         
         style={{
-                    backgroundImage: "url('public/images/nomadmatch_logo.png')",
+                    backgroundImage: "url('/images/nomadmatch_logo.png')",
                     backgroundSize: "cover",
                     backgroundPosition: "center",
                     opacity: 1,
