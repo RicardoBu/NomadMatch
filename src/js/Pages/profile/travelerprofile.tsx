@@ -1,9 +1,11 @@
 import Sidebar from '@/Components/sidebar';
 import { Card, Badge, Button } from '@/Components/ui';
+import {useNavigate} from 'react-router-dom';
 import React from 'react';
 
 export default function TravelerProfile() {
-  console.log("A PÁGINA ATUALIZOU!");
+  const navigate = useNavigate();
+  
   return (
     <div className="flex h-screen overflow-hidden">
 
@@ -130,7 +132,7 @@ export default function TravelerProfile() {
               </div>
             </Card>
 
-            <Button variant="primary" fullWidth>Edit Profile</Button>
+            <Button variant="primary" fullWidth onClick={ () => navigate('/editprofile')} >Edit Profile</Button>
 
           </div>
 

@@ -40,6 +40,7 @@ createRoot(document.getElementById('root')).render(
             <Route path="/events"        element={<JustEvents />} />
             <Route path="/profile"       element={<TravelerProfile />} />
             <Route path="/chat/:matchId" element={<Chat />} />
+            <Route path="/editprofile"   element={<EditProfile />} />
             
             </Route>
 

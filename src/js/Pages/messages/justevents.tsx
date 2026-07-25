@@ -12,7 +12,7 @@ const events = [
         location: "Sky Bar, Berlin",
         date: "Tonight · 8:00 PM",
         badge: "TONIGHT",
-        photo: "public/images/rooftop.jpg",
+        photo: "/images/rooftop.jpg",
         attendees: [
             "https://i.pravatar.cc/32?img=11",
             "https://i.pravatar.cc/32?img=22",
