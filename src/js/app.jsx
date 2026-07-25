@@ -15,6 +15,7 @@ import MatchesEvents   from './Pages/messages/matchesevents';
 import JustEvents      from './Pages/messages/justevents';
 import Chat            from './Pages/messages/chat';
 import TravelerProfile from './Pages/profile/travelerprofile';
+import EditProfile     from './Pages/profile/editprofile';
 
 function ProtectedRoute() {
     const token = localStorage.getItem('token');
