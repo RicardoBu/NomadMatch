@@ -98,14 +98,19 @@ export default function Login() {
                                 </svg>
                                 Connecting...
                             </span>
-                            <p className="text-xs text-center text-muted animate-pulse mt-1">
-                            Waking up server, please wait a moment...
-                        </p>
+                            
                         </>
                         ) : (
                             'Sign in'
                         )}
                     </Button>
+
+                    {/* Mensagem opcional de apoio caso o servidor do Render esteja a "acordar" */}
+                    {loading && (
+                        <p className="text-xs text-center text-muted animate-pulse mt-1">
+                            Waking up server, please wait a moment...
+                        </p>
+                    )}
 
                 </form>
 
