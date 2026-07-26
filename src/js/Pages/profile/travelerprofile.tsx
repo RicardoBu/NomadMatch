@@ -1,55 +1,105 @@
 import Sidebar from '@/Components/sidebar';
 import { Card, Badge, Button } from '@/Components/ui';
-import {useNavigate} from 'react-router-dom';
-import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import api from '@/api';
+
+// Interface opcional para TypeScript reconhecer a estrutura do utilizador
+interface UserProfile {
+  nome: string;
+  fotos: string[];
+  localizacao?: string;
+  tempoEstadia?: number;
+  hobbies?: string[] | string;
+  descricao?: string;
+}
 
 export default function TravelerProfile() {
   const navigate = useNavigate();
-  
+
+  // 1. Estado para guardar os dados do utilizador
+  const [user, setUser]       = useState<UserProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  // 2. useEffect para consultar a API ao carregar o componente
+  useEffect(() => {
+    async function fetchProfile() {
+      try {
+        const response = await api.get('/utilizadores/me');
+        setUser(response.data);
+      } catch (err) {
+        console.error("Erro ao carregar o perfil:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchProfile();
+  }, []);
+
+  // Determinar a foto principal (usa a primeira foto do array, ou um fallback padrão se não tiver)
+  const profileImage = user?.fotos && user.fotos.length > 0 
+    ? user.fotos[0] 
+    : 'https://i.pravatar.cc/600?img=11'; // Imagem de reserva caso não tenha foto carregada
+
+  // Converter hobbies para Array caso venha como String separada por vírgulas
+  const hobbiesList = Array.isArray(user?.hobbies) 
+    ? user.hobbies 
+    : user?.hobbies ? (user.hobbies as string).split(',').map(h => h.trim()) : [];
+
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-bg text-text">
+        <p className="animate-pulse">Loading profile...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-screen overflow-hidden">
 
       {/* Coluna 1 — sidebar */}
       <Sidebar />
 
-      {/* Área principal — ocupa todo o espaço restante após a sidebar */}
-      {/* 1. Esta Div serve apenas de estrutura (Grid/Flex) */}
+      {/* Área principal */}
       <div className="flex-1 flex overflow-hidden relative">
         
-        {/* 2. DIV EXCLUSIVA PARA O FUNDO (A tua ideia): 
-              Ela fica em posição absoluta, esticada por trás de tudo */}
+        {/* Fundo */}
         <div 
           className="absolute inset-0 bg-no-repeat pointer-events-none"
           style={{
-            // NOTA: Adicionámos a barra '/' antes de storage para fixar o caminho absoluto
-            backgroundImage: "url('storage/fotos/nomadmatch_logo.png')", 
+            backgroundImage: "url('/images/nomadmatch_logo.png')", 
             backgroundSize: "cover",
             backgroundPosition: "center",
             filter: "saturate(1.1) contrast(1.05)",
-            zIndex: 0 // Garante que fica atrás do conteúdo
+            zIndex: 0
           }}
         />
 
-        {/* 3. CONTEÚDO REAL DA PÁGINA (Com z-10 para ficar por cima do fundo) */}
+        {/* CONTEÚDO REAL DA PÁGINA */}
         <div className="flex-1 flex overflow-hidden z-10 w-full h-full">
 
-          {/* Foto — elemento dominante, ocupa 50% da área principal */}
+          {/* Foto — elemento dominante (dinâmico) */}
           <div className="w-1/2 p-6 shrink-0">
             <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-[0_1px_4px_0_rgb(0_0_0/0.06),0_8px_32px_0_rgb(0_0_0/0.10)]">
+              
+              {/* 🟢 AQUI O SRC PASSOU A SER DINÂMICO! */}
               <img
-                src="https://i.pravatar.cc/600?img=11"
-                alt="profile"
+                src={profileImage}
+                alt={user?.nome || "Profile"}
                 className="w-full h-full object-cover"
               />
+
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+              
               <div className="absolute bottom-6 left-6">
-                <p className="text-white text-2xl font-bold">Alex, 29</p>
-                <p className="text-primary text-sm font-medium">✦ Passionate Explorer</p>
+                <p className="text-white text-2xl font-bold">{user?.nome || 'Nomad'}</p>
+                <p className="text-primary text-sm font-medium">✦ Digital Nomad</p>
               </div>
             </div>
           </div>
 
-          {/* Info — secundária, scrollável, ocupa os restantes 50% */}
+          {/* Info — secundária */}
           <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-4">
 
             {/* Card — estado atual */}
@@ -59,80 +109,41 @@ export default function TravelerProfile() {
                 <Badge variant="success">Active</Badge>
               </div>
               <div>
-                <p className="text-text font-semibold">Lisbon, PT</p>
-                <p className="text-muted text-sm">12 days remaining in the city</p>
+                <p className="text-text font-semibold">{user?.localizacao || 'Location not set'}</p>
+                <p className="text-muted text-sm">
+                  {user?.tempoEstadia ? `${user.tempoEstadia} days remaining` : 'Duration not set'}
+                </p>
               </div>
               <div className="w-full bg-bg rounded-full h-1.5">
                 <div className="bg-gradient-to-r from-primary to-secondary h-1.5 rounded-full w-[60%]" />
               </div>
             </Card>
 
-            {/* Card — interesses */}
-            <Card padding="sm" className="flex flex-col gap-3">
-              <p className="text-muted text-xs font-semibold uppercase tracking-widest">Interests</p>
-              <div className="flex flex-wrap gap-2">
-                {['🥾 Hiking', '💻 Coworking', '🎵 Techno', '🍜 Local Food'].map(tag => (
-                  <span key={tag} className="bg-bg text-text text-sm px-3 py-1.5 rounded-full">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </Card>
+            {/* Card — interesses (hobbies dinâmicos) */}
+            {hobbiesList.length > 0 && (
+              <Card padding="sm" className="flex flex-col gap-3">
+                <p className="text-muted text-xs font-semibold uppercase tracking-widest">Interests</p>
+                <div className="flex flex-wrap gap-2">
+                  {hobbiesList.map((tag, idx) => (
+                    <span key={idx} className="bg-bg text-text text-sm px-3 py-1.5 rounded-full">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </Card>
+            )}
 
-            {/* Card — idiomas */}
-            <Card padding="sm" className="flex flex-col gap-3">
-              <p className="text-muted text-xs font-semibold uppercase tracking-widest">Languages</p>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { name: 'German',     active: true  },
-                  { name: 'English',    active: true  },
-                  { name: 'Portuguese', active: false },
-                ].map(lang => (
-                  <span
-                    key={lang.name}
-                    className={`text-sm px-4 py-1.5 rounded-full font-medium border transition-colors ${
-                      lang.active
-                        ? 'bg-primary/15 border-primary text-primary'
-                        : 'bg-transparent border-muted/30 text-muted'
-                    }`}
-                  >
-                    {lang.name}
-                  </span>
-                ))}
-              </div>
-            </Card>
-
-            {/* Card — sobre mim */}
+            {/* Card — sobre mim (dinâmico) */}
             <Card padding="sm" className="flex flex-col gap-3">
               <p className="text-primary text-xs font-semibold uppercase tracking-widest">About Me</p>
               <p className="text-text/80 text-sm leading-relaxed">
-                Digital product designer currently exploring Europe. I love finding hidden techno clubs,
-                scenic hiking trails, and the best specialty coffee spots. Usually working from nomad hubs
-                during the day and connecting with locals in the evening. Let's grab a drink and share travel stories!
+                {user?.descricao || 'No description provided yet.'}
               </p>
-
-              <div className="flex items-center gap-3 mt-1">
-                <div className="flex">
-                  {[11, 22, 33].map((img, i) => (
-                    <img
-                      key={img}
-                      src={`https://i.pravatar.cc/40?img=${img}`}
-                      className="w-7 h-7 rounded-full border-2 border-surface object-cover"
-                      style={{ marginLeft: i === 0 ? 0 : '-6px' }}
-                    />
-                  ))}
-                  <div
-                    className="w-7 h-7 rounded-full bg-bg border-2 border-surface flex items-center justify-center text-muted text-xs"
-                    style={{ marginLeft: '-6px' }}
-                  >
-                    +12
-                  </div>
-                </div>
-                <p className="text-muted text-sm">Mutual friends in Lisbon</p>
-              </div>
             </Card>
 
-            <Button variant="primary" fullWidth onClick={ () => navigate('/editprofile')} >Edit Profile</Button>
+            <Button variant="primary" fullWidth onClick={() => navigate('/editprofile')}>
+              Edit Profile
+            </Button>
 
           </div>
 
