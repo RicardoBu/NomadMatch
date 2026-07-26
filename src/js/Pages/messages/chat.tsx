@@ -118,7 +118,7 @@ export default function Chat() {
             <div className="flex h-screen overflow-hidden bg-bg">
                 <Sidebar />
                 <div className="flex-1 flex items-center justify-center">
-                    <p className="text-muted text-sm">A carregar...</p>
+                    <p className="text-muted text-sm">Loading...</p>
                 </div>
             </div>
         );
@@ -158,7 +158,7 @@ export default function Chat() {
 
                     {mensagens.length === 0 && (
                         <p className="text-muted text-sm text-center mt-8">
-                            Ainda não há mensagens. Diz olá! 👋
+                            No messages yet. Say Hi! 👋
                         </p>
                     )}
 
@@ -205,7 +205,7 @@ export default function Chat() {
                         type="text"
                         value={texto}
                         onChange={e => setTexto(e.target.value)}
-                        placeholder="Escreve uma mensagem..."
+                        placeholder="Write a message..."
                         className="flex-1 px-4 py-2.5 rounded-full bg-bg text-text text-sm border border-muted/20 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-muted"
                     />
                     <button

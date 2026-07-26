@@ -34,7 +34,7 @@ const meetups = [
         title: 'Digital Nomad Rooftop Mixer',
         location: 'Sky Bar, Berlin',
         badge: 'TONIGHT',
-        photo: 'storage/fotos/rooftop.jpg',
+        photo: '/images/rooftop.jpg',
         attendees: ['https://i.pravatar.cc/32?img=11', 'https://i.pravatar.cc/32?img=22'],
         extra: 12,
     },
@@ -106,7 +106,7 @@ export default function MatchesEvents() {
                     </div>
 
                     {matches.length === 0 ? (
-                        <p className="text-muted text-sm">Ainda não tens matches.</p>
+                        <p className="text-muted text-sm">No matches yet.</p>
                     ) : (
                         <div className="flex gap-4">
                             {matches.map(match => (
@@ -187,7 +187,7 @@ export default function MatchesEvents() {
                                                 )} */}
                                             </div>
                                             <p className="text-muted text-sm truncate">
-                                                {msg.ultima_mensagem ?? 'Começar a conversa...'}
+                                                {msg.ultima_mensagem ?? 'Start a conversation...'}
                                             </p>
                                         </div>
                                     </Link>

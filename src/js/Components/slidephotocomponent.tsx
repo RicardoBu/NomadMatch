@@ -190,12 +190,21 @@ export default function SlidePhotoComponent() {
     }
 
     if (loading) {
-        return (
-            <div className="flex items-center justify-center h-full text-muted">
-                A carregar perfis...
+    return (
+        <div className="flex flex-col items-center justify-center h-full gap-6">
+            <div className="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
+
+            <div className="text-center">
+                <h2 className="text-3xl font-bold text-text">
+                    Loading...
+                </h2>
+                <p className="text-muted mt-2 text-lg">
+                    Looking for the best profiles
+                </p>
             </div>
-        );
-    }
+        </div>
+    );
+}
 
     if (cards.length === 0) {
     return (
