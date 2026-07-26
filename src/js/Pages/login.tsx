@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { Button } from '@/Components/ui';
 import { Input }  from '@/Components/ui';
 
-// ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel) ────────
-// import { router } from '@inertiajs/react';
+
 
 // ─── Spring Boot (ativo) ──────────────────────────────────────────────────────
 import { useNavigate } from 'react-router-dom';
@@ -13,6 +12,7 @@ export default function Login() {
     const [email,    setEmail]    = useState('');
     const [password, setPassword] = useState('');
     const [error,    setError]    = useState('');
+    const [loading, setLoading] = useState(false);
 
     // ─── Spring Boot ──────────────────────────────────────────────────────────
     const navigate = useNavigate();
@@ -22,6 +22,7 @@ export default function Login() {
         setError('');
 
 
+        setLoading(true); // Inicia o estado de carregamento
         // ─── Spring Boot (ativo) ──────────────────────────────────────────────
         // Endpoint esperado: POST /api/auth/login → { token: string, nome: string }
         try {
@@ -33,6 +34,8 @@ export default function Login() {
             navigate('/main');
         } catch {
             setError('Email ou password incorretos.');
+        } finally {
+            setLoading(false); // Finaliza o estado de carregamento
         }
     }
 
@@ -85,8 +88,23 @@ export default function Login() {
 
                     {error && <p className="text-error text-sm">{error}</p>}
 
-                    <Button type="submit" fullWidth size="lg">
-                        Sign in
+                    <Button type="submit" fullWidth size="lg" disabled={loading}>
+                        {loading ? (
+                            <>
+                            <span className="flex items-center justify-center gap-2">
+                                <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                Connecting...
+                            </span>
+                            <p className="text-xs text-center text-muted animate-pulse mt-1">
+                            Waking up server, please wait a moment...
+                        </p>
+                        </>
+                        ) : (
+                            'Sign in'
+                        )}
                     </Button>
 
                 </form>

@@ -170,7 +170,9 @@ export default function Register() {
                     </div>
 
                     <Button type="submit" fullWidth size="lg" disabled={processing}>
-                        {processing ? 'Creating account...' : 'Create account'}
+                        {processing ? 
+                        'Creating account...' 
+                        : 'Create account'}
                     </Button>
 
                 </form>
