@@ -106,7 +106,7 @@ export default function MatchesEvents() {
                     </div>
 
                     {matches.length === 0 ? (
-                        <p className="text-muted text-sm">No matches yet.</p>
+                        <p className=" text-sm">No matches yet.</p>
                     ) : (
                         <div className="flex gap-4">
                             {matches.map(match => (
@@ -144,7 +144,7 @@ export default function MatchesEvents() {
                     </div> */}
 
                     {matches.length === 0 ? (
-                        <p className="text-muted text-sm">Sem mensagens ainda.</p>
+                        <p className=" text-sm">Sem mensagens ainda.</p>
                     ) : (
                         <div className="flex flex-col gap-3">
                             {matches.map(msg => {
@@ -200,7 +200,7 @@ export default function MatchesEvents() {
             </div>
 
             {/* Coluna 3 — meetups */}
-            <div className="w-80 shrink-0 overflow-y-auto p-6 flex flex-col gap-4 border-l border-muted/15">
+            <div className="relative z-10 w-80 shrink-0 overflow-y-auto p-6 flex flex-col gap-5 bg-surface/30 backdrop-blur-md border-l border-muted/15 shadow-[-2px_0_12px_0_rgb(0_0_0/0.04)]">
 
                 <div className="flex items-center justify-between">
                     <h2 className="text-text text-2xl font-bold">Local Meetups</h2>

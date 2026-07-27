@@ -82,8 +82,6 @@ export default function TravelerProfile() {
           {/* Foto — elemento dominante (dinâmico) */}
           <div className="w-1/2 p-6 shrink-0">
             <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-[0_1px_4px_0_rgb(0_0_0/0.06),0_8px_32px_0_rgb(0_0_0/0.10)]">
-              
-              {/* 🟢 AQUI O SRC PASSOU A SER DINÂMICO! */}
               <img
                 src={profileImage}
                 alt={user?.nome || "Profile"}
@@ -99,11 +97,11 @@ export default function TravelerProfile() {
             </div>
           </div>
 
-          {/* Info — secundária */}
-          <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-4">
+          {/* Info — Coluna Direita (AGORA COM BLUR EM TODA A LARGURA E ALTURA) */}
+          <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-4 bg-surface/30 backdrop-blur-md border-l border-white/10">
 
             {/* Card — estado atual */}
-            <Card padding="sm" className="flex flex-col gap-3">
+            <Card padding="sm" className="flex flex-col gap-3 bg-surface/60 backdrop-blur-sm border border-white/10">
               <div className="flex items-center justify-between">
                 <span className="text-muted text-sm">📍 Passing Through</span>
                 <Badge variant="success">Active</Badge>
@@ -114,18 +112,18 @@ export default function TravelerProfile() {
                   {user?.tempoEstadia ? `${user.tempoEstadia} days remaining` : 'Duration not set'}
                 </p>
               </div>
-              <div className="w-full bg-bg rounded-full h-1.5">
+              <div className="w-full bg-bg/50 rounded-full h-1.5">
                 <div className="bg-gradient-to-r from-primary to-secondary h-1.5 rounded-full w-[60%]" />
               </div>
             </Card>
 
             {/* Card — interesses (hobbies dinâmicos) */}
             {hobbiesList.length > 0 && (
-              <Card padding="sm" className="flex flex-col gap-3">
+              <Card padding="sm" className="flex flex-col gap-3 bg-surface/60 backdrop-blur-sm border border-white/10">
                 <p className="text-muted text-xs font-semibold uppercase tracking-widest">Interests</p>
                 <div className="flex flex-wrap gap-2">
                   {hobbiesList.map((tag, idx) => (
-                    <span key={idx} className="bg-bg text-text text-sm px-3 py-1.5 rounded-full">
+                    <span key={idx} className="bg-bg/70 text-text text-sm px-3 py-1.5 rounded-full border border-white/5">
                       {tag}
                     </span>
                   ))}
@@ -134,14 +132,14 @@ export default function TravelerProfile() {
             )}
 
             {/* Card — sobre mim (dinâmico) */}
-            <Card padding="sm" className="flex flex-col gap-3">
+            <Card padding="sm" className="flex flex-col gap-3 bg-surface/60 backdrop-blur-sm border border-white/10">
               <p className="text-primary text-xs font-semibold uppercase tracking-widest">About Me</p>
               <p className="text-text/80 text-sm leading-relaxed">
                 {user?.descricao || 'No description provided yet.'}
               </p>
             </Card>
 
-            <Button variant="primary" fullWidth onClick={() => navigate('/editprofile')}>
+            <Button variant="primary" fullWidth onClick={() => navigate('/editprofile')} className="mt-auto">
               Edit Profile
             </Button>
 

@@ -55,7 +55,7 @@ export default function UserTrips({
 
             {/* Nomads próximos */}
             <div>
-                <p className="text-muted text-xs font-semibold uppercase tracking-wide mb-3">
+                <p className=" text-xs font-semibold uppercase tracking-wide mb-3">
                     Active Nomads Nearby
                 </p>
                 <div className="flex items-center">
