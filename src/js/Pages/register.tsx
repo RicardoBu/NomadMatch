@@ -14,9 +14,10 @@ export default function Register() {
     const [data, setData] = useState({
         nome:          '',
         email:         '',
+        password:      '',
         genero:       '',
         genero_desejado: '',
-        password:      '',
+       
         fotos:         [] as File[],
         hobbies:       '',
         localizacao:   '',
@@ -60,8 +61,8 @@ export default function Register() {
     }
 
     return (
-        <div className="min-h-screen bg-bg flex items-center justify-center py-10 px-6"
-        style= {{ backgroundImage: "url('storage/fotos/nomadmatch_logo.png')",
+        <div className="min-h-screen w-full overflow-y-auto bg-bg flex-col items-center justify-center py-12 px-6"
+        style= {{ backgroundImage: "url('/images/nomadmatch_logo.png')",
          backgroundSize: 'cover', 
          backgroundPosition: 'center' ,
           opacity: 0.58,
@@ -102,25 +103,6 @@ export default function Register() {
                     />
 
                     <Input
-                        label="Gender"
-                        type="text"
-                        placeholder="Enter your gender"
-                        value={data.genero}
-                        onChange={e => setField('genero', e.target.value)}
-                        error={errors.genero}
-                    />
-
-                    <Input
-                        label="Preferred Gender"
-                        type="text"
-                        placeholder="Enter preferred gender"
-                        value={data.genero_desejado}
-                        onChange={e => setField('genero_desejado', e.target.value)}
-                        error={errors.genero_desejado}
-                        required
-                    />
-
-                    <Input
                         label="Password"
                         type="password"
                         placeholder="6–15 characters"
@@ -130,6 +112,38 @@ export default function Register() {
                         error={errors.password}
                         required
                     />
+
+                    {/* 🟢 MUDANÇA 2: Género como <select> (para corresponder ao Enum do Java) */}
+                    <div className="flex flex-col gap-1.5">
+                        <label className="text-sm font-medium text-text">Gender</label>
+                        <select
+                            value={data.genero}
+                            onChange={e => setField('genero', e.target.value)}
+                            className="w-full px-4 py-2.5 rounded-[12px] text-base text-text bg-surface border border-muted/30 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                        >
+                            <option value="MASCULINO">Masculino</option>
+                            <option value="FEMININO">Feminino</option>
+                            <option value="OUTRO">Outro</option>
+                        </select>
+                        {errors.genero && <p className="text-xs text-error">{errors.genero}</p>}
+                    </div>
+
+                    {/* 🟢 MUDANÇA 3: Género Desejado como <select> */}
+                    <div className="flex flex-col gap-1.5">
+                        <label className="text-sm font-medium text-text">Looking for</label>
+                        <select
+                            value={data.genero_desejado}
+                            onChange={e => setField('genero_desejado', e.target.value)}
+                            className="w-full px-4 py-2.5 rounded-[12px] text-base text-text bg-surface border border-muted/30 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                        >
+                            <option value="MASCULINO">Masculino</option>
+                            <option value="FEMININO">Feminino</option>
+                            <option value="OUTRO">Outro</option>
+                        </select>
+                        {errors.genero_desejado && <p className="text-xs text-error">{errors.genero_desejado}</p>}
+                    </div>
+
+                    
 
                     {/* Fotos */}
                     <div className="flex flex-col gap-1.5">
