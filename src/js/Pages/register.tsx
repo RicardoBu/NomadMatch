@@ -15,8 +15,8 @@ export default function Register() {
         nome:          '',
         email:         '',
         password:      '',
-        genero:       '',
-        genero_desejado: '',
+       genero:          'MASCULINO', // 👈 Mudar de '' para 'MASCULINO'
+    genero_desejado: 'FEMININO',  // 👈 Mudar de '' para 'FEMININO'
        
         fotos:         [] as File[],
         hobbies:       '',
