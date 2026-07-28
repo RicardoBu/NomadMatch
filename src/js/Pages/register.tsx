@@ -61,7 +61,7 @@ export default function Register() {
     }
 
     return (
-        <div className="min-h-screen w-full overflow-y-auto bg-bg flex-col items-center justify-center py-12 px-6"
+        <div className="min-h-screen w-full overflow-y-auto bg-bg flex flex-col items-center justify-center py-12 px-6"
         style= {{ backgroundImage: "url('/images/nomadmatch_logo.png')",
          backgroundSize: 'cover', 
          backgroundPosition: 'center' ,
@@ -69,7 +69,7 @@ export default function Register() {
            filter: "saturate(1.1) contrast(1.05)"
           }}>
 
-            <div className="flex flex-col items-center w-full max-w-sm gap-8">
+            <div className="flex flex-col items-center w-full max-w-sm gap-8 mx-auto">
 
                 {/* Logo */}
                 <div className="flex flex-col items-center gap-3">
