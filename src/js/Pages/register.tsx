@@ -14,6 +14,8 @@ export default function Register() {
     const [data, setData] = useState({
         nome:          '',
         email:         '',
+        genero:       '',
+        genero_desejado: '',
         password:      '',
         fotos:         [] as File[],
         hobbies:       '',
@@ -96,6 +98,25 @@ export default function Register() {
                         value={data.email}
                         onChange={e => setField('email', e.target.value)}
                         error={errors.email}
+                        required
+                    />
+
+                    <Input
+                        label="Gender"
+                        type="text"
+                        placeholder="Enter your gender"
+                        value={data.genero}
+                        onChange={e => setField('genero', e.target.value)}
+                        error={errors.genero}
+                    />
+
+                    <Input
+                        label="Preferred Gender"
+                        type="text"
+                        placeholder="Enter preferred gender"
+                        value={data.genero_desejado}
+                        onChange={e => setField('genero_desejado', e.target.value)}
+                        error={errors.genero_desejado}
                         required
                     />
 

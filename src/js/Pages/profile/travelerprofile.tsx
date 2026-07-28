@@ -12,6 +12,8 @@ interface UserProfile {
   tempoEstadia?: number;
   hobbies?: string[] | string;
   descricao?: string;
+  genero?: string;         
+  generoDesejado?: string;
 }
 
 export default function TravelerProfile() {
