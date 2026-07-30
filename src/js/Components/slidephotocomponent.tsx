@@ -147,7 +147,9 @@ export default function SlidePhotoComponent() {
                     name: user.nome,
                     age: user.age || 25,
                     location: user.localizacao,
-                    photo: user.fotos || 'https://i.pravatar.cc/400?img=32'
+                    photo: (user.fotos && user.fotos.length > 0) 
+                        ? user.fotos[0] 
+                        : 'https://i.pravatar.cc/400?img=32'
                 }));
 
                 setCards(perfisMapeados);
