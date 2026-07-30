@@ -289,6 +289,86 @@ export default function SlidePhotoComponent() {
                     onClose={() => setMatchPerfil(null)}
                 />
             )}
+
+        {/* Premium CTA */}
+<motion.div
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ delay: 0.25 }}
+    className="mt-6 w-full max-w-sm rounded-3xl overflow-hidden"
+>
+    <div className="relative bg-gradient-to-br from-[#1f1b2e] via-[#3a2858] to-[#d4af37] p-[1px] rounded-3xl">
+        <div className="bg-surface rounded-3xl px-6 py-7 flex flex-col items-center text-center">
+
+            {/* Badge */}
+            <div className="mb-4">
+                <span className="px-4 py-1 rounded-full bg-gradient-to-r from-yellow-300 to-amber-500 text-black text-xs font-extrabold tracking-widest uppercase shadow-lg">
+                    ★ Premium
+                </span>
+            </div>
+
+            {/* Título */}
+            <h3 className="text-2xl font-bold text-text">
+                Continua a descobrir pessoas
+            </h3>
+
+            {/* Texto */}
+            <p className="text-muted mt-3 leading-relaxed">
+                Desbloqueia <span className="font-semibold text-yellow-400">perfis ilimitados</span>,
+                vê quem gostou de ti e obtém prioridade nas recomendações.
+            </p>
+
+            {/* Benefícios */}
+            <div className="mt-6 flex flex-col gap-2 text-sm text-text/90 w-full">
+                <div className="flex items-center gap-2">
+                    <span className="text-yellow-400">✓</span>
+                    Likes ilimitados
+                </div>
+
+                <div className="flex items-center gap-2">
+                    <span className="text-yellow-400">✓</span>
+                    Vê quem gostou de ti
+                </div>
+
+                <div className="flex items-center gap-2">
+                    <span className="text-yellow-400">✓</span>
+                    Destaque do teu perfil
+                </div>
+            </div>
+
+            {/* CTA */}
+            <button
+                className="
+                    mt-7
+                    w-full
+                    rounded-2xl
+                    py-4
+                    font-bold
+                    text-lg
+                    text-black
+                    bg-gradient-to-r
+                    from-yellow-300
+                    via-amber-400
+                    to-yellow-500
+                    hover:scale-[1.02]
+                    hover:shadow-2xl
+                    transition-all
+                    duration-300
+                "
+            >
+                Tornar-me Premium ✨
+            </button>
+
+            <p className="text-xs text-muted mt-3">
+                Experimenta Premium e encontra mais pessoas.
+            </p>
+
+        </div>
+    </div>
+</motion.div>
+            
+
+            
         </>
     );
 }
