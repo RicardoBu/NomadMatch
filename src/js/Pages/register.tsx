@@ -16,7 +16,7 @@ export default function Register() {
         email:         '',
         password:      '',
        genero:          'MASCULINO', // 👈 Mudar de '' para 'MASCULINO'
-    genero_desejado: 'FEMININO',  // 👈 Mudar de '' para 'FEMININO'
+    generoDesejado: 'FEMININO',  // 👈 Mudar de '' para 'FEMININO'
        
         fotos:         [] as File[],
         hobbies:       '',
@@ -132,15 +132,15 @@ export default function Register() {
                     <div className="flex flex-col gap-1.5">
                         <label className="text-sm font-medium text-text">Looking for</label>
                         <select
-                            value={data.genero_desejado}
-                            onChange={e => setField('genero_desejado', e.target.value)}
+                            value={data.generoDesejado}
+                            onChange={e => setField('generoDesejado', e.target.value)}
                             className="w-full px-4 py-2.5 rounded-[12px] text-base text-text bg-surface border border-muted/30 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                         >
                             <option value="MASCULINO">Masculino</option>
                             <option value="FEMININO">Feminino</option>
                             <option value="OUTRO">Outro</option>
                         </select>
-                        {errors.genero_desejado && <p className="text-xs text-error">{errors.genero_desejado}</p>}
+                        {errors.generoDesejado && <p className="text-xs text-error">{errors.generoDesejado}</p>}
                     </div>
 
                     
