@@ -233,64 +233,8 @@ export default function SlidePhotoComponent() {
 
                 
             </motion.div>
-        </div>
-    );
-}
 
-    return (
-        <>
-            <div className="flex flex-col w-full h-full p-8 gap-4">
-                <div className="relative flex-1 w-full">
-                    {cards.map((card, index) =>
-                        index === 0 ? (
-                            <SwipeCard
-                                key={card.id}
-                                card={card}
-                                onSwipe={handleSwipe}
-                            />
-                        ) : (
-                            <div
-                                key={card.id}
-                                className="absolute w-full h-full rounded-2xl overflow-hidden shadow-md"
-                                style={{
-                                    transform: `scale(${1 - index * 0.04}) translateY(${index * 10}px)`,
-                                    zIndex: -index,
-                                }}
-                            >
-                                <img
-                                    src={card.photo}
-                                    alt={card.name}
-                                    className="w-full h-full object-cover"
-                                />
-                            </div>
-                        ),
-                    )}
-                </div>
-
-                <div className="flex items-center justify-center gap-6">
-                    <button
-                        onClick={() => handleSwipe("left")}
-                        className="w-14 h-14 rounded-full bg-surface shadow-md flex items-center justify-center hover:bg-error/10 transition-colors"
-                    >
-                        <XClose className="w-6 h-6 text-error" />
-                    </button>
-                    <button
-                        onClick={() => handleSwipe("right")}
-                        className="w-14 h-14 rounded-full bg-secondary shadow-md flex items-center justify-center hover:opacity-90 transition-colors"
-                    >
-                        <Heart className="w-6 h-6 text-white" />
-                    </button>
-                </div>
-            </div>
-
-            {matchPerfil && (
-                <MatchModal
-                    perfil={matchPerfil}
-                    onClose={() => setMatchPerfil(null)}
-                />
-            )}
-
-        {/* Premium CTA */}
+                    {/* Premium CTA */}
 <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
@@ -366,6 +310,64 @@ export default function SlidePhotoComponent() {
         </div>
     </div>
 </motion.div>
+        </div>
+    );
+}
+
+    return (
+        <>
+            <div className="flex flex-col w-full h-full p-8 gap-4">
+                <div className="relative flex-1 w-full">
+                    {cards.map((card, index) =>
+                        index === 0 ? (
+                            <SwipeCard
+                                key={card.id}
+                                card={card}
+                                onSwipe={handleSwipe}
+                            />
+                        ) : (
+                            <div
+                                key={card.id}
+                                className="absolute w-full h-full rounded-2xl overflow-hidden shadow-md"
+                                style={{
+                                    transform: `scale(${1 - index * 0.04}) translateY(${index * 10}px)`,
+                                    zIndex: -index,
+                                }}
+                            >
+                                <img
+                                    src={card.photo}
+                                    alt={card.name}
+                                    className="w-full h-full object-cover"
+                                />
+                            </div>
+                        ),
+                    )}
+                </div>
+
+                <div className="flex items-center justify-center gap-6">
+                    <button
+                        onClick={() => handleSwipe("left")}
+                        className="w-14 h-14 rounded-full bg-surface shadow-md flex items-center justify-center hover:bg-error/10 transition-colors"
+                    >
+                        <XClose className="w-6 h-6 text-error" />
+                    </button>
+                    <button
+                        onClick={() => handleSwipe("right")}
+                        className="w-14 h-14 rounded-full bg-secondary shadow-md flex items-center justify-center hover:opacity-90 transition-colors"
+                    >
+                        <Heart className="w-6 h-6 text-white" />
+                    </button>
+                </div>
+            </div>
+
+            {matchPerfil && (
+                <MatchModal
+                    perfil={matchPerfil}
+                    onClose={() => setMatchPerfil(null)}
+                />
+            )}
+
+
             
 
             
