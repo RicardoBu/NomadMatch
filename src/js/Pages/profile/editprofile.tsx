@@ -53,7 +53,7 @@ export default function EditProfile() {
     }, []);
 
     // 2. SUBMETER A ATUALIZAÇÃO
-    async function handleSubmit(e: React.FormEvent) {
+    async function handleEdit(e: React.FormEvent) {
         e.preventDefault();
         setProcessing(true);
         setErrors({});
@@ -111,7 +111,7 @@ export default function EditProfile() {
                     <p className="text-muted text-sm">Update your nomad information.</p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="flex flex-col gap-4 w-full bg-surface rounded-2xl p-6 shadow-md">
+                <form onSubmit={handleEdit} className="flex flex-col gap-4 w-full bg-surface rounded-2xl p-6 shadow-md">
 
                     <Input
                         label="Name"

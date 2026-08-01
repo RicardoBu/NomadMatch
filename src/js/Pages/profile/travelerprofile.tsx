@@ -39,6 +39,15 @@ export default function TravelerProfile() {
     fetchProfile();
   }, []);
 
+  async function handleDelete() {
+        try {
+            await api.delete('/utilizadores/me');
+        }
+        catch (err) {
+            console.error("Error deleting  profile:", err);
+        }
+    }
+
   // Determinar a foto principal (usa a primeira foto do array, ou um fallback padrão se não tiver)
   const profileImage = user?.fotos && user.fotos.length > 0 
     ? user.fotos[0] 
@@ -140,6 +149,15 @@ export default function TravelerProfile() {
                 {user?.descricao || 'No description provided yet.'}
               </p>
             </Card>
+
+            <form onSubmit={handleDelete}>
+              <Button type="submit" variant="danger" fullWidth  className="mt-auto">
+              Delete Profile
+            </Button>
+
+            </form>
+
+             
 
             <Button variant="primary" fullWidth onClick={() => navigate('/editprofile')} className="mt-auto">
               Edit Profile
