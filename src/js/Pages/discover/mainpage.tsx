@@ -15,7 +15,7 @@ const mainpage = () => {
         <Sidebar />
 
         {/* Coluna 2 — cards de swipe (centro) */}
-        <div className="flex-1 h-full flex">
+        <div className="flex-1 h-full flex justify-center items-center overflow-hidden">
             <SlidePhotoComponent />
         </div>
 
