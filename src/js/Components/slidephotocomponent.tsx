@@ -296,11 +296,11 @@ export default function SlidePhotoComponent() {
       {/* 
         Container Principal do Card Stack:
         - relative: Define o contexto de posicionamento absoluto para os cards no seu interior
-        - max-w-sm: Limita a largura a ~380px (tamanho ideal de telemóvel)
-        - max-h-[600px]: Garante uma altura máxima equilibrada
+        - max-w-lg: Limita a largura a ~600px (tamanho ideal de telemóvel)
+        - max-h-[750px]: Garante uma altura máxima equilibrada
         - my-auto mx-auto: Centraliza o container tanto na vertical como na horizontal
       */}
-      <div className="relative w-full max-w-sm h-full max-h-[600px] my-auto mx-auto p-4 flex flex-col justify-center">
+      <div className="relative w-full max-w-lg h-full max-h-[750px] my-auto mx-auto p-4 flex flex-col justify-center">
         <div className="relative w-full h-full">
           {cards.map((card, index) =>
             index === 0 ? (
