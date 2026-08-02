@@ -121,7 +121,14 @@ export function SwipeCard({ card, onSwipe, onDetails }: SwipeCardProps) {
         <button
           // onClick={onDetails}
           className="size-10 rounded-full bg-surface shadow-lg font-bold text-text flex items-center justify-center hover:bg-primary/10 transition-colors"
-          onClick={() => navigate(`/profile/${card.id}`)} // Redireciona para a página de detalhes do perfil}
+          onClick={(e) => {
+    e.stopPropagation(); // Impede que o drag do Framer Motion interfira com o clique
+    if (onDetails) {
+      onDetails(); // Se preferires passar a função por prop
+    } else {
+      navigate(`/profile/${card.id}`);
+    }
+  }}
         >
           i
         </button>

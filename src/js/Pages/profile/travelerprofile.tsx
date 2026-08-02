@@ -39,7 +39,9 @@ export default function TravelerProfile() {
         fetchProfile();
     }, []);
 
-    async function handleDelete() {
+    async function handleDelete(e: any) {
+
+        e.preventDefault();
         try {
             await api.delete("/utilizadores/me");
         } catch (err) {

@@ -1,208 +1,177 @@
-import React, { useState, useEffect } from 'react';
-import { Button, Input } from '@/Components/ui';
-import { useNavigate } from 'react-router-dom';
-import api from '@/api';
+import Sidebar from "@/Pages/discover/sidebar";
+import { Card, Badge, Button } from "@/Components/ui";
+import { useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import api from "@/api";
+
+// Interface opcional para TypeScript reconhecer a estrutura do utilizador
+interface UserProfile {
+    nome: string;
+    fotos: string[];
+    localizacao?: string;
+    tempoEstadia?: number;
+    hobbies?: string[] | string;
+    descricao?: string;
+    genero?: string;
+    generoDesejado?: string;
+}
 
 export default function OtherProfile() {
+    const navigate = useNavigate();
 
-    
-    const [data, setData] = useState({
-        nome:          '',
-        email:         '',
-        password:      '', // Na edição, a password deve ser opcional!
-        fotos:         [] as File[],
-        hobbies:       '',
-        localizacao:   '',
-        tempo_estadia: '',
-        descricao:     '',
-    });
+    // 1. Estado para guardar os dados do utilizador
+    const [user, setUser] = useState<UserProfile | null>(null);
+    const [loading, setLoading] = useState(true);
 
-    const [loading, setLoading]       = useState(true);
-    const [processing, setProcessing] = useState(false);
-    const [errors, setErrors]         = useState<Record<string, string>>({});
-    const navigate                    = useNavigate();
-
-    function setField(field: string, value: any) {
-        setData(prev => ({ ...prev, [field]: value }));
-    }
-
-    // 1. CARREGAR OS DADOS ATUAIS DO UTILIZADOR AO ABRIR A PÁGINA
+    // 2. useEffect para consultar a API ao carregar o componente
     useEffect(() => {
-        async function fetchUserData() {
+        async function fetchProfile() {
             try {
-                // Endpoint para buscar o perfil do utilizador logado via JWT
-                const response = await api.get('/utilizadores/id'); 
-                const user = response.data;
-
-                setData({
-                    nome:          user.nome || '',
-                    email:         user.email || '',
-                    password:      '', // Deixamos vazia para só alterar se ele preencher
-                    fotos:         [],
-                    hobbies:       Array.isArray(user.hobbies) ? user.hobbies.join(', ') : (user.hobbies || ''),
-                    localizacao:   user.localizacao || '',
-                    tempo_estadia: user.tempoEstadia || '',
-                    descricao:     user.descricao || '',
-                });
+                const response = await api.get("/utilizadores/me");
+                setUser(response.data);
             } catch (err) {
-                console.error("Erro ao carregar dados do perfil", err);
+                console.error("Erro ao carregar o perfil:", err);
             } finally {
                 setLoading(false);
             }
         }
 
-        fetchUserData();
+        fetchProfile();
     }, []);
 
-    // 2. SUBMETER A ATUALIZAÇÃO
-    async function handleEdit(e: React.FormEvent) {
-        e.preventDefault();
-        setProcessing(true);
-        setErrors({});
+   
 
-        try {
-            const formData = new FormData();
+    // Determinar a foto principal (usa a primeira foto do array, ou um fallback padrão se não tiver)
+    const profileImage =
+        user?.fotos && user.fotos.length > 0
+            ? user.fotos[0]
+            : "https://i.pravatar.cc/600?img=11"; // Imagem de reserva caso não tenha foto carregada
 
-            Object.entries(data).forEach(([key, val]) => {
-                if (key === 'fotos') {
-                    (val as File[]).forEach(f => formData.append('fotos', f));
-                } else if (key === 'password' && !val) {
-                    // Se a password estiver vazia, não a enviamos para não apagar/alterar a atual!
-                    return; 
-                } else {
-                    formData.append(key, val as string);
-                }
-            });
-
-            // Recomenda-se POST para endpoints que usam Multipart / Upload de Fotos
-            // ou PUT apontando para o endpoint me: api.put('/utilizadores/me', formData)
-            await api.put('/utilizadores/id', formData);
-
-            // Redireciona de volta para o Perfil após guardar
-            navigate('/profile'); 
-        } catch (err: any) {
-            setErrors(err.response?.data?.errors ?? {});
-        } finally {
-            setProcessing(false);
-        }
-    }
+    // Converter hobbies para Array caso venha como String separada por vírgulas
+    const hobbiesList = Array.isArray(user?.hobbies)
+        ? user.hobbies
+        : user?.hobbies
+          ? (user.hobbies as string).split(",").map((h) => h.trim())
+          : [];
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-bg flex items-center justify-center text-text">
-                <p>Loading profile data...</p>
+            <div className="flex h-screen items-center justify-center bg-bg text-text">
+                <p className="animate-pulse">Loading profile...</p>
             </div>
         );
     }
 
     return (
-        <div 
-            className="min-h-screen bg-bg flex items-center justify-center py-10 px-6"
-            style={{ 
-                backgroundImage: "url('/images/nomadmatch_logo.png')",
-                backgroundSize: 'cover', 
-                backgroundPosition: 'center',
-                filter: "saturate(1.1) contrast(1.05)"
-            }}
-        >
-            <div className="flex flex-col items-center w-full max-w-sm gap-8">
+        <div className="flex h-screen overflow-hidden">
+            {/* Coluna 1 — sidebar */}
+            <Sidebar />
 
-                <div className="flex flex-col items-center gap-3">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-r from-primary to-secondary" />
-                    <h1 className="text-text text-2xl font-bold">Edit Profile</h1>
-                    <p className="text-muted text-sm">Update your nomad information.</p>
+            {/* Área principal */}
+            <div className="flex-1 flex overflow-hidden relative">
+                {/* Fundo */}
+                <div
+                    className="absolute inset-0 bg-no-repeat pointer-events-none"
+                    style={{
+                        backgroundImage: "url('/images/nomadmatch_logo.png')",
+                        backgroundSize: "cover",
+                        backgroundPosition: "center",
+                        filter: "saturate(1.1) contrast(1.05)",
+                        zIndex: 0,
+                    }}
+                />
+
+                {/* CONTEÚDO REAL DA PÁGINA */}
+                <div className="flex-1 flex overflow-hidden z-10 w-full h-full">
+                    {/* Foto — elemento dominante (dinâmico) */}
+                    <div className="w-1/2 p-6 shrink-0">
+                        <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-[0_1px_4px_0_rgb(0_0_0/0.06),0_8px_32px_0_rgb(0_0_0/0.10)]">
+                            <img
+                                src={profileImage}
+                                alt={user?.nome || "Profile"}
+                                className="w-full h-full object-cover"
+                            />
+
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+
+                            <div className="absolute bottom-6 left-6">
+                                <p className="text-white text-2xl font-bold">
+                                    {user?.nome || "Nomad"}
+                                </p>
+                                <p className="text-primary text-sm font-medium">
+                                    ✦ Digital Nomad
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Info — Coluna Direita (AGORA COM BLUR EM TODA A LARGURA E ALTURA) */}
+                    <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-4 bg-surface/30 backdrop-blur-md border-l border-white/10">
+                        {/* Card — estado atual */}
+                        <Card
+                            padding="sm"
+                            className="flex flex-col gap-3 bg-surface/60 backdrop-blur-sm border border-white/10"
+                        >
+                            <div className="flex items-center justify-between">
+                                <span className="text-muted text-sm">
+                                    📍 Passing Through
+                                </span>
+                                <Badge variant="success">Active</Badge>
+                            </div>
+                            <div>
+                                <p className="text-text font-semibold">
+                                    {user?.localizacao || "Location not set"}
+                                </p>
+                                <p className="text-muted text-sm">
+                                    {user?.tempoEstadia
+                                        ? `${user.tempoEstadia} days remaining`
+                                        : "Duration not set"}
+                                </p>
+                            </div>
+                            <div className="w-full bg-bg/50 rounded-full h-1.5">
+                                <div className="bg-gradient-to-r from-primary to-secondary h-1.5 rounded-full w-[60%]" />
+                            </div>
+                        </Card>
+
+                        {/* Card — interesses (hobbies dinâmicos) */}
+                        {hobbiesList.length > 0 && (
+                            <Card
+                                padding="sm"
+                                className="flex flex-col gap-3 bg-surface/60 backdrop-blur-sm border border-white/10"
+                            >
+                                <p className="text-muted text-xs font-semibold uppercase tracking-widest">
+                                    Interests
+                                </p>
+                                <div className="flex flex-wrap gap-2">
+                                    {hobbiesList.map((tag, idx) => (
+                                        <span
+                                            key={idx}
+                                            className="bg-bg/70 text-text text-sm px-3 py-1.5 rounded-full border border-white/5"
+                                        >
+                                            {tag}
+                                        </span>
+                                    ))}
+                                </div>
+                            </Card>
+                        )}
+
+                        {/* Card — sobre mim (dinâmico) */}
+                        <Card
+                            padding="sm"
+                            className="flex flex-col gap-3 bg-surface/60 backdrop-blur-sm border border-white/10"
+                        >
+                            <p className="text-primary text-xs font-semibold uppercase tracking-widest">
+                                About Me
+                            </p>
+                            <p className="text-text/80 text-sm leading-relaxed">
+                                {user?.descricao ||
+                                    "No description provided yet."}
+                            </p>
+                        </Card>
+
+                        
+                    </div>
                 </div>
-
-                <form onSubmit={handleEdit} className="flex flex-col gap-4 w-full bg-surface rounded-2xl p-6 shadow-md">
-
-                    <Input
-                        label="Name"
-                        type="text"
-                        maxLength={15}
-                        value={data.nome}
-                        onChange={e => setField('nome', e.target.value)}
-                        error={errors.nome}
-                        required
-                    />
-
-                    <Input
-                        label="Email"
-                        type="email"
-                        value={data.email}
-                        onChange={e => setField('email', e.target.value)}
-                        error={errors.email}
-                        required
-                    />
-
-                    <Input
-                        label="New Password (leave blank to keep current)"
-                        type="password"
-                        placeholder="Optional"
-                        maxLength={15}
-                        value={data.password}
-                        onChange={e => setField('password', e.target.value)}
-                        error={errors.password}
-                    />
-
-                    {/* Input das Fotos */}
-                    <div className="flex flex-col gap-1.5">
-                        <label className="text-sm font-medium text-text">New Photos (Optional)</label>
-                        <input
-                            type="file"
-                            multiple
-                            accept=".jpeg,.jpg,.png,.webp"
-                            onChange={e => setField('fotos', Array.from(e.target.files ?? []))}
-                            className="w-full text-sm text-muted bg-surface border border-muted/30 rounded-[12px] px-4 py-2.5 file:mr-3 file:py-1 file:px-3 file:rounded-full file:border-0 file:bg-primary file:text-white file:text-xs cursor-pointer"
-                        />
-                        {errors.fotos && <p className="text-xs text-error">{errors.fotos}</p>}
-                    </div>
-
-                    <Input
-                        label="Hobbies"
-                        type="text"
-                        maxLength={50}
-                        value={data.hobbies}
-                        onChange={e => setField('hobbies', e.target.value)}
-                        error={errors.hobbies}
-                    />
-
-                    <Input
-                        label="Current location"
-                        type="text"
-                        maxLength={50}
-                        value={data.localizacao}
-                        onChange={e => setField('localizacao', e.target.value)}
-                        error={errors.localizacao}
-                    />
-
-                    <Input
-                        label="Days staying"
-                        type="number"
-                        min={1}
-                        max={999}
-                        value={data.tempo_estadia}
-                        onChange={e => setField('tempo_estadia', e.target.value)}
-                        error={errors.tempo_estadia}
-                    />
-
-                    <div className="flex flex-col gap-1.5">
-                        <label className="text-sm font-medium text-text">About you</label>
-                        <textarea
-                            maxLength={200}
-                            rows={3}
-                            value={data.descricao}
-                            onChange={e => setField('descricao', e.target.value)}
-                            className="w-full px-4 py-2.5 rounded-[12px] text-base text-text bg-surface border border-muted/30 outline-none resize-none"
-                        />
-                        {errors.descricao && <p className="text-xs text-error">{errors.descricao}</p>}
-                    </div>
-
-                    <Button type="submit" fullWidth size="lg" disabled={processing}>
-                        {processing ? 'Saving changes...' : 'Save Profile Changes'}
-                    </Button>
-
-                </form>
-
             </div>
         </div>
     );
