@@ -16,6 +16,7 @@ import JustEvents      from './Pages/messages/justevents';
 import Chat            from './Pages/messages/chat';
 import TravelerProfile from './Pages/profile/travelerprofile';
 import EditProfile     from './Pages/profile/editprofile';
+import OtherProfile   from './Pages/profile/otherprofile';
 
 function ProtectedRoute() {
     const token = localStorage.getItem('token');
@@ -42,6 +43,7 @@ createRoot(document.getElementById('root')).render(
             <Route path="/profile"       element={<TravelerProfile />} />
             <Route path="/chat/:matchId" element={<Chat />} />
             <Route path="/editprofile"   element={<EditProfile />} />
+            <Route path="/profile/:id"   element={<OtherProfile />} />
             
             </Route>
 

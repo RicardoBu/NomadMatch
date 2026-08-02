@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Sidebar from "@/Components/sidebar";
+import Sidebar from "@/Pages/discover/sidebar";
 import { Card, Badge, Button } from "@/Components/ui";
 
 const categories = ["All", "Mixers", "Workshops", "Outdoor", "Cultural"];
@@ -78,10 +78,26 @@ const events = [
 ];
 
 const goingPeople = [
-    { name: "Elena", photo: "https://i.pravatar.cc/40?img=47", location: "Prague" },
-    { name: "Lucas", photo: "https://i.pravatar.cc/40?img=11", location: "Berlin" },
-    { name: "Sofia", photo: "https://i.pravatar.cc/40?img=45", location: "Lisbon" },
-    { name: "Maya", photo: "https://i.pravatar.cc/40?img=44", location: "Tokyo" },
+    {
+        name: "Elena",
+        photo: "https://i.pravatar.cc/40?img=47",
+        location: "Prague",
+    },
+    {
+        name: "Lucas",
+        photo: "https://i.pravatar.cc/40?img=11",
+        location: "Berlin",
+    },
+    {
+        name: "Sofia",
+        photo: "https://i.pravatar.cc/40?img=45",
+        location: "Lisbon",
+    },
+    {
+        name: "Maya",
+        photo: "https://i.pravatar.cc/40?img=44",
+        location: "Tokyo",
+    },
 ];
 
 export default function JustEvents() {
@@ -126,7 +142,9 @@ export default function JustEvents() {
                     {/* Cabeçalho */}
                     <div className="flex items-center justify-between">
                         <div className="flex flex-col gap-2">
-                            <h1 className="text-text text-3xl font-bold">Events</h1>
+                            <h1 className="text-text text-3xl font-bold">
+                                Events
+                            </h1>
                             <span className="inline-flex items-center gap-1.5 w-fit text-primary text-xs font-semibold bg-primary/10 px-2.5 py-1 rounded-full">
                                 📍 Happening near you · Berlin
                             </span>
@@ -166,7 +184,9 @@ export default function JustEvents() {
 
                             {/* Categoria */}
                             <div className="absolute top-4 left-4 flex items-center gap-2">
-                                <Badge variant="primary">{filtered[0].badge}</Badge>
+                                <Badge variant="primary">
+                                    {filtered[0].badge}
+                                </Badge>
                                 <span className="text-white/90 text-xs font-medium bg-black/30 px-2 py-0.5 rounded-full">
                                     {filtered[0].category}
                                 </span>
@@ -192,7 +212,9 @@ export default function JustEvents() {
                                             : "bg-white/20 hover:bg-white/30 text-white backdrop-blur-sm"
                                     }`}
                                 >
-                                    {goingState[filtered[0].id] ? "✓ Going" : "Join"}
+                                    {goingState[filtered[0].id]
+                                        ? "✓ Going"
+                                        : "Join"}
                                 </button>
                             </div>
                         </div>
@@ -244,7 +266,10 @@ export default function JustEvents() {
                                                         src={photo}
                                                         className="w-5 h-5 rounded-full border-2 border-surface object-cover"
                                                         style={{
-                                                            marginLeft: i === 0 ? 0 : "-4px",
+                                                            marginLeft:
+                                                                i === 0
+                                                                    ? 0
+                                                                    : "-4px",
                                                         }}
                                                     />
                                                 ))}
@@ -268,7 +293,9 @@ export default function JustEvents() {
                                                 : "bg-primary text-white hover:bg-primary/95 shadow-sm"
                                         }`}
                                     >
-                                        {goingState[event.id] ? "✓ Going" : "Join"}
+                                        {goingState[event.id]
+                                            ? "✓ Going"
+                                            : "Join"}
                                     </button>
                                 </div>
                             </Card>
@@ -287,7 +314,9 @@ export default function JustEvents() {
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                         <div className="absolute top-3 left-3 flex items-center gap-2">
-                            <Badge variant="primary">{selectedEvent.badge}</Badge>
+                            <Badge variant="primary">
+                                {selectedEvent.badge}
+                            </Badge>
                             <span className="text-white/90 text-xs bg-black/30 px-2 py-0.5 rounded-full">
                                 {selectedEvent.category}
                             </span>
@@ -322,7 +351,9 @@ export default function JustEvents() {
                                 : "bg-primary text-white hover:opacity-95"
                         }`}
                     >
-                        {goingState[selectedEvent.id] ? "✓ You're Going!" : "Join Event"}
+                        {goingState[selectedEvent.id]
+                            ? "✓ You're Going!"
+                            : "Join Event"}
                     </Button>
 
                     {/* Descrição */}

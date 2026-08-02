@@ -32,11 +32,7 @@ const navItems: NavItem[] = [
 ];
 
 export default function Sidebar() {
-    // ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel) ──
-    // const { url, props } = usePage();
-    // const nome = props.utilizador_nome as string | null;
-    // const isActive = (href: string) =>
-    //     href === '/' ? url === '/' : url.startsWith(href);
+   
 
     // ─── Spring Boot (ativo) ──────────────────────────────────────────────────
     // O nome é guardado no localStorage após o login
@@ -129,11 +125,6 @@ export default function Sidebar() {
             {/* Fundo do sidebar */}
             <div className="flex flex-col gap-1">
                 <hr className="border-muted/20 mb-1" />
-
-                <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-text hover:bg-bg text-sm transition-colors">
-                    <Settings01 className="w-5 h-5 text-muted shrink-0" />
-                    <span>Settings</span>
-                </button>
 
                 {nome && (
                     <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-bg">
