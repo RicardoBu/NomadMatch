@@ -1,15 +1,33 @@
-import Sidebar from "@/Pages/discover/sidebar";
-import SlidePhotoComponent from "@/Pages/discover/slidephotocomponent";
-import UserTrips from "@/Pages/profile/usertrips";
-import React, { useState } from "react";
+import React, { useState } from 'react';
+import { Compass } from 'lucide-react'; // Instalar lucide-react ou usar SVG nativo
+import api from '@/api';
+import { useNavigate } from 'react-router-dom';
 
-const mainpage = () => {
-    const [activeTab, setActiveTab] = useState('explore'); // Mudado para 'explore' para combinar com o ecrã
 
-    return (
-        <div className="min-h-screen bg-[#F7F4EE] text-stone-800 font-serif selection:bg-stone-300 flex flex-col">
+export default function LandingPage() {
+  const [activeTab, setActiveTab] = useState('mission');
+  const navigate  = useNavigate();
+
+
+   async function logout() {
+          // ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel)
+          // router.post('/logout');
+  
+          // ─── Spring Boot (ativo) ──────────────────────────────────────────────
+          // Endpoint esperado: POST /api/auth/logout → 200 OK
+          try {
+              await api.post('/auth/logout');
+          } finally {
+              localStorage.removeItem('token');
+              localStorage.removeItem('nome');
+              navigate('/login');
+          }
+      }
+
+  return (
+    <div className="min-h-screen bg-[#F7F4EE] text-stone-800 font-serif selection:bg-stone-300">
       
-            {/* ─── 1. NAVBAR ────────────────────────────────────────────────── */}
+      {/* ─── 1. NAVBAR ────────────────────────────────────────────────── */}
             <header className="border-b border-stone-300/60 w-full bg-white/50 backdrop-blur-sm">
                 <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
                     
@@ -59,139 +77,153 @@ const mainpage = () => {
 
                         <a
                             href="/travel"
+                            onClick={logout}
                             className="px-5 py-2 border border-stone-700 text-stone-800 hover:bg-stone-800 hover:text-white transition-all duration-200 font-sans"
                         >
-                            Travel
+                            Logout
                         </a>
                     </nav>
                 </div>
             </header>
 
-            {/* ─── 2. CONTEÚDO PRINCIPAL (GRELHA DE ALINHAMENTO SUPERIOR) ───── */}
-            <main className="max-w-6xl w-full mx-auto px-6 py-12 flex-1 flex flex-col justify-center">
-                
-                {/* Textos por cima da Mesa */}
-                <div className="space-y-2 mb-8 text-left">
-                    <span className="text-[10px] tracking-widest uppercase font-sans text-stone-400 font-semibold block">
-                        The Album
-                    </span>
-                    <h1 className="text-3xl md:text-4xl text-stone-800 font-light tracking-tight max-w-xl leading-tight">
-                        Everyone who is going somewhere soon
-                    </h1>
-                </div>
+      {/* ─── 2. SEÇÃO HERO (Primeiro Print) ────────────────────────────── */}
+      <section className="max-w-6xl mx-auto px-6 py-20 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        {/* Coluna Esquerda: Texto */}
+        <div className="space-y-6 max-w-md">
+          <span className="text-[10px] uppercase tracking-[0.25em] text-stone-500 block">
+            Since the first departure
+          </span>
+          
+          <h1 className="text-4xl md:text-5xl font-light leading-tight text-stone-900">
+            Choose your direction. <br />
+            <span className="italic font-normal text-stone-700">Don't miss the chance.</span>
+          </h1>
 
-                {/* CONTAINER DA MESA (RELATIVE) */}
-                <div className="relative w-full h-[460px] md:h-[520px] bg-[url('images/desk_background.png')] bg-cover bg-center shadow-2xl border border-stone-300/40 rounded-sm">
-                    
-                    {/* Fundo decorativo ligeiramente escurecido para destacar as fotos */}
-                    <div className="absolute inset-0 bg-stone-900/5 pointer-events-none" />
+          <p className="text-sm text-stone-600 leading-relaxed font-sans font-light">
+            Somewhere out there someone booked the same week off. NomadMatch finds them, and turns a solo plan into a shared one.
+          </p>
 
-                    {/* POST-IT DE FILTROS (ABSOLUTE) */}
-                    <div className="absolute -top-6 left-4 md:-left-6 w-48 bg-[#FDF6C7] p-4 shadow-xl -rotate-3 border border-yellow-200/60 z-10 text-stone-800 font-sans">
-                        <span className="text-[9px] uppercase tracking-widest text-amber-800 font-bold block mb-1">
-                            Filter Journey
-                        </span>
-                        <p className="text-xs italic leading-tight text-stone-700 mb-3">
-                            Manual yellow filter used in books
-                        </p>
-                        <div className="flex flex-wrap gap-1.5">
-                            <span className="text-[9px] bg-stone-800/5 px-2 py-0.5 border border-stone-400/30 text-stone-700 font-medium">
-                                Europe
-                            </span>
-                            <span className="text-[9px] bg-stone-800/5 px-2 py-0.5 border border-stone-400/30 text-stone-700 font-medium">
-                                next 30 days
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* CONTAINER DAS POLAROIDS (Com scroll horizontal em mobile se necessário) */}
-                    <div className="absolute inset-0 flex items-center justify-center gap-4 px-6 overflow-x-auto md:overflow-visible select-none">
-                        
-                        {/* CARD 1: Mara */}
-                        <div className="bg-white p-3 pb-4 w-44 shadow-2xl border border-stone-200/60 flex flex-col -rotate-2 transform hover:rotate-0 hover:scale-105 transition-all duration-300 flex-shrink-0">
-                            <div className="w-full h-44 bg-stone-100 overflow-hidden border border-stone-200/60">
-                                <img src="images/user1.jpg" alt="Mara" className="w-full h-full object-cover" />
-                            </div>
-                            <div className="pt-3 font-serif text-left">
-                                <h4 className="text-xs font-bold text-stone-800">Mara, 27</h4>
-                                <p className="text-[10px] text-stone-400 italic font-sans">Porto → Sevilla</p>
-                            </div>
-                            <div className="flex items-center justify-between pt-3 mt-2 border-t border-stone-100 font-sans">
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-red-50 hover:text-red-500 text-[10px] flex items-center justify-center transition-colors">✕</button>
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-stone-100 text-[10px] flex items-center justify-center transition-colors">⋯</button>
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-emerald-50 hover:text-emerald-600 text-[10px] flex items-center justify-center transition-colors">♥</button>
-                            </div>
-                        </div>
-
-                        {/* CARD 2: Ilan */}
-                        <div className="bg-white p-3 pb-4 w-44 shadow-2xl border border-stone-200/60 flex flex-col rotate-1 transform hover:rotate-0 hover:scale-105 transition-all duration-300 flex-shrink-0 mt-4">
-                            <div className="w-full h-44 bg-stone-100 overflow-hidden border border-stone-200/60">
-                                <img src="images/user2.jpg" alt="Ilan" className="w-full h-full object-cover" />
-                            </div>
-                            <div className="pt-3 font-serif text-left">
-                                <h4 className="text-xs font-bold text-stone-800">Ilan, 31</h4>
-                                <p className="text-[10px] text-stone-400 italic font-sans">Berlin → Athens</p>
-                            </div>
-                            <div className="flex items-center justify-between pt-3 mt-2 border-t border-stone-100 font-sans">
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-red-50 hover:text-red-500 text-[10px] flex items-center justify-center transition-colors">✕</button>
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-stone-100 text-[10px] flex items-center justify-center transition-colors">⋯</button>
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-emerald-50 hover:text-emerald-600 text-[10px] flex items-center justify-center transition-colors">♥</button>
-                            </div>
-                        </div>
-
-                        {/* CARD 3: Sofia */}
-                        <div className="bg-white p-3 pb-4 w-44 shadow-2xl border border-stone-200/60 flex flex-col -rotate-1 transform hover:rotate-0 hover:scale-105 transition-all duration-300 flex-shrink-0">
-                            <div className="w-full h-44 bg-stone-100 overflow-hidden border border-stone-200/60">
-                                <img src="images/user3.jpg" alt="Sofia" className="w-full h-full object-cover" />
-                            </div>
-                            <div className="pt-3 font-serif text-left">
-                                <h4 className="text-xs font-bold text-stone-800">Sofia, 24</h4>
-                                <p className="text-[10px] text-stone-400 italic font-sans">Lisbon → Rome</p>
-                            </div>
-                            <div className="flex items-center justify-between pt-3 mt-2 border-t border-stone-100 font-sans">
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-red-50 hover:text-red-500 text-[10px] flex items-center justify-center transition-colors">✕</button>
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-stone-100 text-[10px] flex items-center justify-center transition-colors">⋯</button>
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-emerald-50 hover:text-emerald-600 text-[10px] flex items-center justify-center transition-colors">♥</button>
-                            </div>
-                        </div>
-
-                        {/* CARD 4: Noa */}
-                        <div className="bg-white p-3 pb-4 w-44 shadow-2xl border border-stone-200/60 flex flex-col rotate-3 transform hover:rotate-0 hover:scale-105 transition-all duration-300 flex-shrink-0 mb-4">
-                            <div className="w-full h-44 bg-stone-100 overflow-hidden border border-stone-200/60">
-                                <img src="images/user4.jpg" alt="Noa" className="w-full h-full object-cover" />
-                            </div>
-                            <div className="pt-3 font-serif text-left">
-                                <h4 className="text-xs font-bold text-stone-800">Noa, 29</h4>
-                                <p className="text-[10px] text-stone-400 italic font-sans">Milan → Paris</p>
-                            </div>
-                            <div className="flex items-center justify-between pt-3 mt-2 border-t border-stone-100 font-sans">
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-red-50 hover:text-red-500 text-[10px] flex items-center justify-center transition-colors">✕</button>
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-stone-100 text-[10px] flex items-center justify-center transition-colors">⋯</button>
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-emerald-50 hover:text-emerald-600 text-[10px] flex items-center justify-center transition-colors">♥</button>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
-                {/* ─── 3. BANNER CALL TO ACTION ───────────────────────────────── */}
-                <div className="w-full bg-[#F2EFE9]/60 border border-stone-300/60 p-6 mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div className="text-center sm:text-left space-y-1">
-                        <h3 className="text-stone-800 font-medium text-sm md:text-base">
-                            You want to travel with your match?
-                        </h3>
-                        <p className="text-xs text-stone-500 font-sans font-light">
-                            Upgrade your account to premium and open every album page.
-                        </p>
-                    </div>
-                    <button className="px-6 py-2.5 bg-[#594B3F] hover:bg-[#473B31] text-white text-xs font-sans tracking-widest uppercase font-medium transition-colors shadow-sm">
-                        Premium
-                    </button>
-                </div>
-
-            </main>
+          <a
+            href="/register"
+            className="inline-block px-6 py-3 bg-[#6E5D4F] hover:bg-[#58493E] text-white text-xs tracking-widest uppercase font-sans transition-all shadow-sm"
+          >
+            Create Account &rarr;
+          </a>
         </div>
-    );
-};
 
-export default mainpage;
+        {/* Coluna Direita: Card Estilo Polaroid */}
+        <div className="flex justify-center md:justify-end">
+          <div className="bg-white p-4 pb-8 shadow-xl border border-stone-200 w-full max-w-sm rotate-1 hover:rotate-0 transition-transform duration-300">
+            {/* Foto (80% da área do card) */}
+            <div className="h-64 overflow-hidden bg-stone-100">
+              <img
+                src="/images/landscape.png"
+                alt="Tagus river"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            {/* Legenda Polaroid */}
+            <p className="text-center text-xs text-stone-500 italic mt-4 font-serif">
+              Tagus river, 2024
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 3. SEÇÃO BANNER LARGURA TOTAL (Segundo Print) ──────────────── */}
+<section className="relative w-full h-80 md:h-[400px] overflow-hidden my-8">
+  {/* A imagem continua a ocupar o ecrã de ponta a ponta */}
+  <img
+    src="images/date.png"
+    alt="Momentos inesquecíveis"
+    className="w-full h-full object-cover"
+  />
+  
+  {/* Overlay Escuro */}
+  <div className="absolute inset-0 bg-black/40 flex items-end pb-12 md:pb-16">
+    
+    {/* GRELHA ALINHADA: Esta div garante o alinhamento perfeito com o resto do site */}
+    <div className="w-full max-w-6xl mx-auto px-6">
+      <div className="text-white max-w-md space-y-2">
+        <h2 className="text-2xl md:text-3xl font-light">
+          Create unforgettable moments
+        </h2>
+        <p className="text-xs text-stone-200 font-sans font-light">
+          Not another board. A reason to be somewhere.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+      {/* ─── 4. SEÇÃO FEATURE (Terceiro Print Topo) ────────────────────── */}
+      <section className="max-w-6xl mx-auto px-6 py-20 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        {/* Coluna Esquerda: Texto */}
+        <div className="space-y-6 max-w-md">
+          <span className="text-[10px] uppercase tracking-[0.25em] text-stone-500 block">
+            Travel
+          </span>
+
+          <h2 className="text-3xl md:text-4xl font-light text-stone-900 leading-tight">
+            Travel with your soulmate
+          </h2>
+
+          <p className="text-sm text-stone-600 leading-relaxed font-sans font-light">
+            Once you match, the trip planner syncs same dates, same city, one booking.
+          </p>
+
+          <a
+            href="/events"
+            className="inline-block px-6 py-3 border border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white text-xs tracking-widest uppercase font-sans transition-all"
+          >
+            Booking Travel
+          </a>
+        </div>
+
+        {/* Coluna Direita: Card Polaroid */}
+        <div className="flex justify-center md:justify-end">
+          <div className="bg-white p-4 pb-8 shadow-xl border border-stone-200 w-full max-w-sm -rotate-1 hover:rotate-0 transition-transform duration-300">
+            <div className="h-64 overflow-hidden bg-stone-100">
+              <img
+                src="/images/beach.png"
+                alt="Praia ao sul"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <p className="text-center text-xs text-stone-500 italic mt-4 font-serif">
+              Somewhere south, day four
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 5. FOOTER (Terceiro Print Fundo) ───────────────────────────── */}
+      <footer className="bg-[#ECE7DF] border-t border-stone-300 py-12 px-8 text-stone-700">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 items-start text-xs font-sans">
+          
+          {/* Coluna 1: Contacto */}
+          <div className="space-y-2">
+            <h4 className="font-bold uppercase tracking-widest text-[10px] text-stone-500">Contact</h4>
+            <p>hello@nomadmatch.travel</p>
+            <p className="text-stone-500">Lisbon · Rome · Athens</p>
+          </div>
+
+          {/* Coluna 2: Parceiros */}
+          <div className="space-y-2">
+            <h4 className="font-bold uppercase tracking-widest text-[10px] text-stone-500">Partners</h4>
+            <p className="text-stone-600">Hostels, ferries, local guides</p>
+          </div>
+
+          {/* Coluna 3: Branding */}
+          <div className="flex items-center md:justify-end gap-2 text-base font-serif text-stone-800">
+            <Compass className="w-5 h-5 text-stone-600" />
+            <span>NomadMatch</span>
+          </div>
+
+        </div>
+      </footer>
+
+    </div>
+  );
+}
