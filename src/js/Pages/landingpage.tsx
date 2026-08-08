@@ -76,11 +76,11 @@ export default function LandingPage() {
                         </button>
 
                         <a
-                            href="/travel"
+                            href="/login"
                             onClick={logout}
                             className="px-5 py-2 border border-stone-700 text-stone-800 hover:bg-stone-800 hover:text-white transition-all duration-200 font-sans"
                         >
-                            Logout
+                            Login
                         </a>
                     </nav>
                 </div>
