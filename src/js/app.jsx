@@ -17,6 +17,7 @@ import Chat            from './Pages/messages/chat';
 import TravelerProfile from './Pages/profile/travelerprofile';
 import EditProfile     from './Pages/profile/editprofile';
 import OtherProfile   from './Pages/profile/otherprofile';
+import LandingPage     from './Pages/landingpage';
 
 function ProtectedRoute() {
     const token = localStorage.getItem('token');
@@ -31,9 +32,10 @@ function ProtectedRoute() {
 createRoot(document.getElementById('root')).render(
     <BrowserRouter>
         <Routes>
-            <Route path="/" element={<Navigate to="/login" replace />} />
+            <Route path="/" element={<Navigate to="/landing" replace />} />
             <Route path="/login"         element={<Login />} />
             <Route path="/register"      element={<Register />} />
+            <Route path="/landing"          element={<LandingPage />} />
 
             <Route element={<ProtectedRoute />}>
 
