@@ -148,53 +148,7 @@ const mainpage = () => {
                             </div>
                         </div>
 
-                        {/* CARD 2: Ilan */}
-                        <div className="bg-white p-3 pb-4 w-44 shadow-2xl border border-stone-200/60 flex flex-col rotate-1 transform hover:rotate-0 hover:scale-105 transition-all duration-300 flex-shrink-0 mt-4">
-                            <div className="w-full h-44 bg-stone-100 overflow-hidden border border-stone-200/60">
-                                <img src="images/user2.jpg" alt="Ilan" className="w-full h-full object-cover" />
-                            </div>
-                            <div className="pt-3 font-serif text-left">
-                                <h4 className="text-xs font-bold text-stone-800">Ilan, 31</h4>
-                                <p className="text-[10px] text-stone-400 italic font-sans">Berlin → Athens</p>
-                            </div>
-                            <div className="flex items-center justify-between pt-3 mt-2 border-t border-stone-100 font-sans">
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-red-50 hover:text-red-500 text-[10px] flex items-center justify-center transition-colors">✕</button>
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-stone-100 text-[10px] flex items-center justify-center transition-colors">⋯</button>
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-emerald-50 hover:text-emerald-600 text-[10px] flex items-center justify-center transition-colors">♥</button>
-                            </div>
-                        </div>
-
-                        {/* CARD 3: Sofia */}
-                        <div className="bg-white p-3 pb-4 w-44 shadow-2xl border border-stone-200/60 flex flex-col -rotate-1 transform hover:rotate-0 hover:scale-105 transition-all duration-300 flex-shrink-0">
-                            <div className="w-full h-44 bg-stone-100 overflow-hidden border border-stone-200/60">
-                                <img src="images/user3.jpg" alt="Sofia" className="w-full h-full object-cover" />
-                            </div>
-                            <div className="pt-3 font-serif text-left">
-                                <h4 className="text-xs font-bold text-stone-800">Sofia, 24</h4>
-                                <p className="text-[10px] text-stone-400 italic font-sans">Lisbon → Rome</p>
-                            </div>
-                            <div className="flex items-center justify-between pt-3 mt-2 border-t border-stone-100 font-sans">
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-red-50 hover:text-red-500 text-[10px] flex items-center justify-center transition-colors">✕</button>
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-stone-100 text-[10px] flex items-center justify-center transition-colors">⋯</button>
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-emerald-50 hover:text-emerald-600 text-[10px] flex items-center justify-center transition-colors">♥</button>
-                            </div>
-                        </div>
-
-                        {/* CARD 4: Noa */}
-                        <div className="bg-white p-3 pb-4 w-44 shadow-2xl border border-stone-200/60 flex flex-col rotate-3 transform hover:rotate-0 hover:scale-105 transition-all duration-300 flex-shrink-0 mb-4">
-                            <div className="w-full h-44 bg-stone-100 overflow-hidden border border-stone-200/60">
-                                <img src="images/user4.jpg" alt="Noa" className="w-full h-full object-cover" />
-                            </div>
-                            <div className="pt-3 font-serif text-left">
-                                <h4 className="text-xs font-bold text-stone-800">Noa, 29</h4>
-                                <p className="text-[10px] text-stone-400 italic font-sans">Milan → Paris</p>
-                            </div>
-                            <div className="flex items-center justify-between pt-3 mt-2 border-t border-stone-100 font-sans">
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-red-50 hover:text-red-500 text-[10px] flex items-center justify-center transition-colors">✕</button>
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-stone-100 text-[10px] flex items-center justify-center transition-colors">⋯</button>
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-emerald-50 hover:text-emerald-600 text-[10px] flex items-center justify-center transition-colors">♥</button>
-                            </div>
-                        </div>
+    
 
                     </div>
                 </div>
@@ -215,6 +169,35 @@ const mainpage = () => {
                 </div>
 
             </main>
+
+             {/* ─── 5. FOOTER (Terceiro Print Fundo) ───────────────────────────── */}
+                  <footer className="bg-[#ECE7DF] border-t border-stone-300 py-12 px-8 text-stone-700">
+                    <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 items-start text-xs font-sans">
+                      
+                      {/* Coluna 1: Contacto */}
+                      <div className="space-y-2">
+                        <h4 className="font-bold uppercase tracking-widest text-[10px] text-stone-500">Contact</h4>
+                        <p>hello@nomadmatch.travel</p>
+                        <p className="text-stone-500">Lisbon · Rome · Athens</p>
+                      </div>
+            
+                      {/* Coluna 2: Parceiros */}
+                      <div className="space-y-2">
+                        <h4 className="font-bold uppercase tracking-widest text-[10px] text-stone-500">Partners</h4>
+                        <p className="text-stone-600">Hostels, ferries, local guides</p>
+                      </div>
+            
+                      {/* Coluna 3: Branding */}
+                      <div className="flex items-center tracking-tight text-stone-800 font-medium">
+                        <img 
+                            src="images/nomad_match_logo_2.png" 
+                            alt="NomadMatch Logo" 
+                            className="h-16 w-auto object-contain" 
+                        />
+                    </div>
+            
+                    </div>
+                  </footer>
         </div>
     );
 };
