@@ -216,10 +216,14 @@ export default function LandingPage() {
           </div>
 
           {/* Coluna 3: Branding */}
-          <div className="flex items-center md:justify-end gap-2 text-base font-serif text-stone-800">
-            <Compass className="w-5 h-5 text-stone-600" />
-            <span>NomadMatch</span>
-          </div>
+           {/* Logo (Perfeitamente alinhado com o conteúdo abaixo) */}
+                    <div className="flex items-center tracking-tight text-stone-800 font-medium">
+                        <img 
+                            src="images/nomad_match_logo_2.png" 
+                            alt="NomadMatch Logo" 
+                            className="h-16 w-auto object-contain" 
+                        />
+                    </div>
 
         </div>
       </footer>

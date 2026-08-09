@@ -1,13 +1,56 @@
-import Sidebar from "@/Pages/discover/sidebar";
-import SlidePhotoComponent from "@/Pages/discover/slidephotocomponent";
-import UserTrips from "@/Pages/profile/usertrips";
-import React, { useState } from "react";
+
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from '@/api';
+
+type CardData = {
+  id: number;
+  name: string;
+  age: number;
+  location: string;
+  photo: string;
+};
+
+// type SwipeCardProps = {
+//   card: CardData;
+//   onSwipe: (direction: "left" | "right") => void;
+//   onDetails: () => void;
+// };
 
 const mainpage = () => {
     const [activeTab, setActiveTab] = useState('explore'); // Mudado para 'explore' para combinar com o ecrã
      const navigate  = useNavigate(); 
+     const [card, setCard] = useState<CardData[]>([]);
+     const [loading, setLoading] = useState(true);
+
+
+     useEffect(() => {
+         async function carregarPerfis() {
+           try {
+             const res = await api.get("/utilizadores");
+             const meuId = localStorage.getItem("utilizador_id");
+     
+             const utilizadoresFiltrados = res.data.filter(
+               (user: any) => user.id !== (meuId ? parseInt(meuId) : null)
+             );
+     
+             const perfisMapeados: CardData[] = utilizadoresFiltrados.map((user: any) => ({
+               id: user.id,
+               name: user.nome,
+               age: user.age || 25,
+               location: user.localizacao,
+               photo: user.fotos?.length > 0 ? user.fotos[0] : "https://i.pravatar.cc/400?img=32",
+             }));
+     
+             setCard(perfisMapeados);
+           } catch (error) {
+             console.error("Erro ao carregar perfis:", error);
+           } finally {
+             setLoading(false);
+           }
+         }
+         carregarPerfis();
+       }, []);
      async function logout() {
         // ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel)
         // router.post('/logout');
@@ -132,21 +175,21 @@ const mainpage = () => {
   }}
 >
                         
-                        {/* CARD 1: Mara */}
-                        <div className="bg-white p-3 pb-4 w-44 shadow-2xl border border-stone-200/60 flex flex-col -rotate-2 transform hover:rotate-0 hover:scale-105 transition-all duration-300 flex-shrink-0">
-                            <div className="w-full h-44 bg-stone-100 overflow-hidden border border-stone-200/60">
-                                <img src="images/user1.jpg" alt="Mara" className="w-full h-full object-cover" />
-                            </div>
-                            <div className="pt-3 font-serif text-left">
-                                <h4 className="text-xs font-bold text-stone-800">Mara, 27</h4>
-                                <p className="text-[10px] text-stone-400 italic font-sans">Porto → Sevilla</p>
-                            </div>
-                            <div className="flex items-center justify-between pt-3 mt-2 border-t border-stone-100 font-sans">
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-red-50 hover:text-red-500 text-[10px] flex items-center justify-center transition-colors">✕</button>
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-stone-100 text-[10px] flex items-center justify-center transition-colors">⋯</button>
-                                <button className="w-6 h-6 rounded-full border border-stone-200 text-stone-400 hover:bg-emerald-50 hover:text-emerald-600 text-[10px] flex items-center justify-center transition-colors">♥</button>
-                            </div>
-                        </div>
+                        {card.length > 0 ? (
+    <div className="bg-white p-3 pb-4 w-72 shadow-2xl border border-stone-200/60 flex flex-col -rotate-2 transform hover:rotate-0 hover:scale-105 transition-all duration-300 flex-shrink-0">
+        <div className="w-full h-72 bg-stone-100 overflow-hidden border border-stone-200/60">
+            {/* Aceder com segurança ao índice 0 */}
+            <img src={card[0].photo} alt={card[0].name} className="w-full h-full object-cover" />
+        </div>
+        <div className="pt-3 font-serif text-left">
+            <h4 className="text-xs font-bold text-stone-800">{card[0].name}, {card[0].age}</h4>
+            <p className="text-[10px] text-stone-400 italic font-sans">{card[0].location}</p>
+        </div>
+        {/* ... botões do card ... */}
+    </div>
+) : (
+    <div>Nenhum perfil encontrado.</div>
+)}
 
     
 
