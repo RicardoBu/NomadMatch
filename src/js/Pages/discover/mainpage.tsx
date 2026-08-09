@@ -51,6 +51,8 @@ const mainpage = () => {
          }
          carregarPerfis();
        }, []);
+
+       
      async function logout() {
         // ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel)
         // router.post('/logout');

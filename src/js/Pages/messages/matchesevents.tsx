@@ -1,22 +1,8 @@
 import React, { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import Sidebar from "@/Pages/discover/sidebar";
 import { Card, Badge, Button } from "@/Components/ui";
-
-// ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel) ────────
-// import { usePage, Link } from '@inertiajs/react';
-
-// ─── Spring Boot (ativo) ──────────────────────────────────────────────────────
-import { Link } from "react-router-dom";
 import api from "@/api";
-
-// ─── Tipos ───────────────────────────────────────────────────────────────────
-
-// type UltimaMensagem = {
-//     conteudo: string;
-//     created_at: string;
-//     lida: boolean;
-//     remetente_id: number;
-// };
 
 type MatchData = {
     id: number;
@@ -27,272 +13,202 @@ type MatchData = {
     ultima_mensagem: string | null;
 };
 
-// meetups continuam como exemplo até haver tabela de eventos na BD
-const meetups = [
-    {
-        id: 1,
-        title: "Digital Nomad Rooftop Mixer",
-        location: "Sky Bar, Berlin",
-        badge: "TONIGHT",
-        photo: "/images/rooftop.jpg",
-        attendees: [
-            "https://i.pravatar.cc/32?img=11",
-            "https://i.pravatar.cc/32?img=22",
-        ],
-        extra: 12,
-    },
-    {
-        id: 2,
-        title: "Sunrise Yoga & Coffee",
-        location: "Spree River Park",
-        badge: "TOMORROW",
-        photo: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=80",
-        attendees: ["https://i.pravatar.cc/32?img=33"],
-        extra: 8,
-    },
-];
-
 const FOTO_PLACEHOLDER = "https://i.pravatar.cc/300?img=1";
 
-// ─── Componente ───────────────────────────────────────────────────────────────
-
 export default function MatchesEvents() {
-    // ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel) ──
-    // const { props } = usePage<{ matches: MatchData[] }>();
-    // const matches = props.matches;
-    // const userId = usePage<{ utilizador_id: number }>().props.utilizador_id;
-
-    // ─── Spring Boot (ativo) ──────────────────────────────────────────────────
-    // Endpoint esperado: GET /api/matches
-    // Resposta: { matches: MatchData[], utilizador_id: number }
     const [matches, setMatches] = useState<MatchData[]>([]);
     const [userId, setUserId] = useState<number | null>(null);
+    const [activeTab, setActiveTab] = useState('explore');
+    const navigate = useNavigate(); 
 
     useEffect(() => {
         api.get("/matches")
             .then((res) => {
-                // Se res.data.matches for nulo/undefined, usa um array vazio []
                 setMatches(res.data.matches || []);
-                if (res.data.matches.length === 0) {
-                    console.log("Não há matches disponíveis.");
-                }
                 setUserId(res.data.utilizador_id || null);
             })
             .catch((err) => {
                 console.error("Erro ao procurar matches:", err);
-                setMatches([]); // Garante que não fica undefined no erro
+                setMatches([]);
             });
     }, []);
 
-    return (
-        <div
-            className="flex h-screen overflow-hidden bg-bg"
-            style={{
-                backgroundImage: "url('/images/nomadmatch_logo.png')",
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-                opacity: 1,
-                filter: "saturate(1.1) contrast(1.05)",
-            }}
-        >
-            <Sidebar />
+    async function logout() {
+        try {
+            await api.post('/auth/logout');
+        } finally {
+            localStorage.removeItem('token');
+            localStorage.removeItem('nome');
+            navigate('/login');
+        }
+    }
 
-            {/* Coluna 2 — matches e mensagens */}
-            <div className="flex-1 overflow-y-auto p-8 flex flex-col gap-8">
-                {/* New Matches */}
-                <section>
-                    <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-text text-2xl font-bold">
-                            New Matches
-                        </h2>
-                        <a
-                            href="#"
-                            className="px-3 py-1 rounded-full bg-white/20 border border-white/30 text-sm font-medium text-primary hover:bg-white/40"
+    return (
+        /* ALTERADO: Mudámos para min-h-screen e retirámos o overflow-hidden. O scroll agora é geral. */
+        <div className="flex flex-col min-h-screen bg-[#FAF8F5]">
+            
+            {/* ─── 1. NAVBAR ─── */}
+            <header className="border-b border-stone-300/60 w-full bg-white/50 backdrop-blur-sm">
+                <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+                    <div className="flex items-center tracking-tight text-stone-800 font-medium">
+                        <img 
+                            src="images/nomad_match_logo_2.png" 
+                            alt="NomadMatch Logo" 
+                            className="h-16 w-auto object-contain" 
+                        />
+                    </div>
+
+                    <nav className="hidden md:flex items-center gap-8 text-xs uppercase tracking-widest">
+                        <button
+                            onClick={() => setActiveTab('mission')}
+                            className={`pb-1 transition-all ${
+                                activeTab === 'mission'
+                                    ? 'font-bold border-b-2 border-stone-800 text-stone-900'
+                                    : 'text-stone-600 hover:text-stone-900'
+                            }`}
                         >
-                            View All
+                            Mission
+                        </button>
+
+                        <button
+                            onClick={() => setActiveTab('explore')}
+                            className={`pb-1 transition-all ${
+                                activeTab === 'explore'
+                                    ? 'font-bold border-b-2 border-stone-800 text-stone-900'
+                                    : 'text-stone-600 hover:text-stone-900'
+                            }`}
+                        >
+                            Explore
+                        </button>
+
+                        <button
+                            onClick={() => setActiveTab('events')}
+                            className={`pb-1 transition-all ${
+                                activeTab === 'events'
+                                    ? 'font-bold border-b-2 border-stone-800 text-stone-900'
+                                    : 'text-stone-600 hover:text-stone-900'
+                            }`}
+                        >
+                            Events
+                        </button>
+
+                        <a
+                            href="/travel"
+                            onClick={logout}
+                            className="px-5 py-2 border border-stone-700 text-stone-800 hover:bg-stone-800 hover:text-white transition-all duration-200 font-sans"
+                        >
+                            Logout
                         </a>
+                    </nav>
+                </div>
+            </header>
+
+            {/* ─── 2. CONTEÚDO CENTRAL ─── */}
+           
+            <div className="flex-1 p-8 flex flex-col gap-8 w-full">
+                
+                <section className="max-w-4xl w-full mx-auto">
+                    <div className="space-y-1 mb-6 text-left">
+                        <span className="text-[10px] tracking-widest uppercase font-sans text-stone-400 font-semibold block">
+                            THE TABLE
+                        </span>
+                        <h1 className="text-3xl font-serif text-stone-800 font-light tracking-tight">
+                            Every letter is a match
+                        </h1>
                     </div>
 
                     {matches.length === 0 ? (
-                        <p className=" text-sm">No matches yet.</p>
+                        <p className="text-sm font-serif italic text-stone-500">No letters in your archive yet.</p>
                     ) : (
-                        <div className="flex gap-4">
-                            {matches.map((match) => (
-                                <div
-                                    key={match.id}
-                                    className="relative w-56 h-72 rounded-2xl overflow-hidden shadow-[0_1px_4px_0_rgb(0_0_0/0.06),0_4px_16px_0_rgb(0_0_0/0.06)] shrink-0 cursor-pointer"
-                                >
-                                    <img
-                                        src={
-                                            match.outro_foto ?? FOTO_PLACEHOLDER
-                                        }
-                                        alt={match.outro_nome}
-                                        className="w-full h-full object-cover"
-                                    />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                                    <div className="absolute bottom-4 left-4">
-                                        <p className="text-white font-bold text-lg">
-                                            {match.outro_nome}
-                                        </p>
-                                        {match.outro_localizacao && (
-                                            <p className="text-white/70 text-sm">
-                                                {match.outro_localizacao}
-                                            </p>
-                                        )}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </section>
-
-                {/* Messages */}
-                <section>
-                    {/* <div className="flex items-center gap-3 mb-4">
-                        <h2 className="text-text text-2xl font-bold">Messages</h2>
-                        {matches.filter(m => m.ultima_mensagem  !== userId).length > 0 && (
-                            <Badge variant="secondary">
-                                {matches.filter(m => m.ultima_mensagem  !== userId).length} New
-                            </Badge>
-                        )}
-                    </div> */}
-
-                    {matches.length === 0 ? (
-                        <p className=" text-sm">Sem mensagens ainda.</p>
-                    ) : (
-                        <div className="flex flex-col gap-3">
-                            {matches.map((msg) => {
-                                console.log(msg);
-                                const naoLida = msg.ultima_mensagem !== userId;
-
-                                return (
-                                    // Laravel / Inertia usava: <Link href={`/chat/${msg.id}`}>
-                                    // React Router usa "to" em vez de "href"
+                        <div 
+                            className="relative p-6 md:p-8 shadow-2xl border border-stone-300/40 rounded-sm bg-cover bg-center overflow-hidden"
+                            style={{ backgroundImage: "url('https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?q=80&w=1000&auto=format&fit=crop')" }}
+                        >
+                            <div className="absolute inset-0 bg-black/10 pointer-events-none" />
+                            
+                            <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                {matches.map((match, idx) => (
                                     <Link
-                                        key={msg.id}
-                                        to={`/chat/${msg.id}`}
-                                        className={`flex items-center gap-4 p-4 rounded-2xl transition-colors ${
-                                            naoLida
-                                                ? "bg-surface border border-primary/30 shadow-[0_1px_4px_0_rgb(0_0_0/0.06)]"
-                                                : "bg-surface hover:bg-bg shadow-[0_1px_4px_0_rgb(0_0_0/0.04)]"
+                                        key={match.id}
+                                        to={`/chat/${match.id}`}
+                                        className={`group bg-[#FAF8F5] p-6 shadow-xl border border-stone-200/80 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl flex flex-col justify-between h-64 select-none ${
+                                            idx % 2 === 0 ? '-rotate-1 hover:rotate-0' : 'rotate-1 hover:rotate-0'
                                         }`}
                                     >
-                                        <div className="relative shrink-0">
-                                            <img
-                                                src={
-                                                    msg.outro_foto ??
-                                                    FOTO_PLACEHOLDER
-                                                }
-                                                alt={msg.outro_nome}
-                                                className="w-12 h-12 rounded-full object-cover"
-                                            />
-                                            {naoLida && (
-                                                <div className="absolute bottom-0 right-0 w-3 h-3 bg-success rounded-full border-2 border-surface" />
-                                            )}
+                                        <div className="flex items-baseline justify-between border-b border-stone-200/40 pb-3">
+                                            <h3 className="font-serif text-xl font-normal text-stone-800 group-hover:text-amber-950">
+                                                {match.outro_nome}
+                                            </h3>
+                                            <span className="text-[10px] font-sans text-stone-400 uppercase tracking-wider">
+                                                Match
+                                            </span>
                                         </div>
 
-                                        <div className="flex-1 min-w-0">
-                                            <div className="flex items-center justify-between mb-0.5">
-                                                <p
-                                                    className={`text-sm font-semibold ${naoLida ? "text-text" : "text-text/80"}`}
-                                                >
-                                                    {msg.outro_nome}
-                                                </p>
-                                                {/* {msg.ultima_mensagem && (
-                                                    <p className="text-muted text-xs shrink-0">
-                                                        {msg.ultima_mensagem.created_at}
-                                                    </p>
-                                                )} */}
-                                            </div>
-                                            <p className="text-muted text-sm truncate">
-                                                {msg.ultima_mensagem ??
-                                                    "Start a conversation..."}
+                                        <div className="my-auto py-2">
+                                            <p className="font-serif italic text-stone-600 text-sm leading-relaxed line-clamp-3">
+                                                “{match.ultima_mensagem ?? "Start a conversation..."}”
                                             </p>
                                         </div>
+
+                                        <div className="pt-2 flex items-center justify-between border-t border-stone-200/30">
+                                            <span className="text-xs text-stone-400 font-serif">•</span>
+                                            <span className="text-[10px] font-sans uppercase tracking-widest text-stone-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                Open Conversation →
+                                            </span>
+                                        </div>
                                     </Link>
-                                );
-                            })}
+                                ))}
+                            </div>
                         </div>
                     )}
                 </section>
+
+                {/* Secção Inferior Interativa */}
+                <section className="max-w-4xl w-full mx-auto">
+                    <div className="w-full bg-[#F2EFE9]/60 border border-stone-300/60 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className="text-center sm:text-left space-y-1">
+                            <h3 className="text-stone-800 font-serif font-medium text-sm">
+                                You want to travel with your match?
+                            </h3>
+                            <p className="text-xs text-stone-500 font-sans font-light">
+                                Upgrade your account to premium and open every album page.
+                            </p>
+                        </div>
+                        <button className="px-6 py-2.5 bg-[#594B3F] hover:bg-[#473B31] text-white text-xs font-sans tracking-widest uppercase transition-colors shadow-sm">
+                            Premium
+                        </button>
+                    </div>
+                </section>
             </div>
 
-            {/* Coluna 3 — meetups */}
-            <div className="relative z-10 w-80 shrink-0 overflow-y-auto p-6 flex flex-col gap-5 bg-surface/30 backdrop-blur-md border-l border-muted/15 shadow-[-2px_0_12px_0_rgb(0_0_0/0.04)]">
-                <div className="flex items-center justify-between">
-                    <h2 className="text-text text-2xl font-bold">
-                        Local Meetups
-                    </h2>
-                    <a
-                        href="/events"
-                        className="px-3 py-1 rounded-full bg-white/20 text-xs font-bold text-primary tracking-wide hover:bg-primary/30"
-                    >
-                        Explore
-                    </a>
+            {/* ─── 3. FOOTER ─── */}
+            {/* ALTERADO: Adicionado mt-auto para empurrar o footer sempre para o fim caso haja poucos matches. */}
+            <footer className="bg-[#ECE7DF] border-t border-stone-300 py-12 px-8 text-stone-700 mt-auto">
+                <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 items-start text-xs font-sans">
+                    {/* Coluna 1: Contacto */}
+                    <div className="space-y-2">
+                        <h4 className="font-bold uppercase tracking-widest text-[10px] text-stone-500">Contact</h4>
+                        <p>hello@nomadmatch.travel</p>
+                        <p className="text-stone-500">Lisbon · Rome · Athens</p>
+                    </div>
+        
+                    {/* Coluna 2: Parceiros */}
+                    <div className="space-y-2">
+                        <h4 className="font-bold uppercase tracking-widest text-[10px] text-stone-500">Partners</h4>
+                        <p className="text-stone-600">Hostels, ferries, local guides</p>
+                    </div>
+        
+                    {/* Coluna 3: Branding */}
+                    <div className="flex md:justify-end items-center tracking-tight text-stone-800 font-medium">
+                        <img 
+                            src="images/nomad_match_logo_2.png" 
+                            alt="NomadMatch Logo" 
+                            className="h-16 w-auto object-contain" 
+                        />
+                    </div>
                 </div>
-
-                {meetups.map((meetup) => (
-                    <Card
-                        key={meetup.id}
-                        padding="none"
-                        className="overflow-hidden"
-                    >
-                        <div className="relative h-36">
-                            <img
-                                src={meetup.photo}
-                                alt={meetup.title}
-                                className="w-full h-full object-cover"
-                            />
-                            <Badge
-                                variant="primary"
-                                className="absolute top-3 left-3"
-                            >
-                                {meetup.badge}
-                            </Badge>
-                        </div>
-
-                        <div className="p-4 flex flex-col gap-3">
-                            <div>
-                                <p className="text-text font-semibold text-sm">
-                                    {meetup.title}
-                                </p>
-                                <p className="text-muted text-xs mt-0.5">
-                                    📍 {meetup.location}
-                                </p>
-                            </div>
-
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center">
-                                    {meetup.attendees.map((photo, i) => (
-                                        <img
-                                            key={i}
-                                            src={photo}
-                                            className="w-7 h-7 rounded-full border-2 border-surface object-cover"
-                                            style={{
-                                                marginLeft:
-                                                    i === 0 ? 0 : "-6px",
-                                            }}
-                                        />
-                                    ))}
-                                    <div
-                                        className="w-7 h-7 rounded-full bg-bg border-2 border-surface flex items-center justify-center text-muted text-xs"
-                                        style={{ marginLeft: "-6px" }}
-                                    >
-                                        +{meetup.extra}
-                                    </div>
-                                </div>
-                                <Button variant="outline" size="sm">
-                                    Join
-                                </Button>
-                            </div>
-                        </div>
-                    </Card>
-                ))}
-
-                <Button variant="primary" fullWidth>
-                    ⊕ Host a Meetup
-                </Button>
-            </div>
+            </footer>
+            
         </div>
     );
 }
