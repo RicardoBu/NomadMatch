@@ -59,16 +59,7 @@ export default function MatchesEvents() {
                     </div>
 
                     <nav className="hidden md:flex items-center gap-8 text-xs uppercase tracking-widest">
-                        <button
-                            onClick={() => setActiveTab('mission')}
-                            className={`pb-1 transition-all ${
-                                activeTab === 'mission'
-                                    ? 'font-bold border-b-2 border-stone-800 text-stone-900'
-                                    : 'text-stone-600 hover:text-stone-900'
-                            }`}
-                        >
-                            Mission
-                        </button>
+                        
 
                         <button
                             onClick={() => setActiveTab('explore')}

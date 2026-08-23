@@ -10,7 +10,7 @@ import api from '@/api';
 
 export default function Register() {
    
-    // ─── Spring Boot (ativo) ──────────────────────────────────────────────────
+    
     const [data, setData] = useState({
         nome:          '',
         email:         '',
@@ -36,10 +36,6 @@ export default function Register() {
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
 
-        
-        // ─── Spring Boot (ativo) ──────────────────────────────────────────────
-        // Endpoint esperado: POST /api/auth/register → 201 Created
-        // Usa FormData para suportar o upload de ficheiros (fotos)
         setProcessing(true);
         setErrors({});
         try {

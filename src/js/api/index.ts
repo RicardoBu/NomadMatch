@@ -1,7 +1,8 @@
 import axios from 'axios';
 
 const api = axios.create({
-    baseURL: 'https://nomadmatch-java.onrender.com/api',
+    // baseURL: 'https://nomadmatch-java.onrender.com/api',
+    baseURL: 'http://localhost:8080/api',
 });
 
 api.interceptors.request.use((config) => {

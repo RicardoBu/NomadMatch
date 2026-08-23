@@ -11,17 +11,14 @@ type CardData = {
   photo: string;
 };
 
-// type SwipeCardProps = {
-//   card: CardData;
-//   onSwipe: (direction: "left" | "right") => void;
-//   onDetails: () => void;
-// };
+
 
 const mainpage = () => {
     const [activeTab, setActiveTab] = useState('explore'); // Mudado para 'explore' para combinar com o ecrã
      const navigate  = useNavigate(); 
      const [card, setCard] = useState<CardData[]>([]);
      const [loading, setLoading] = useState(true);
+     const [matchPerfil, setMatchPerfil] = useState<CardData | null>(null);
 
 
      useEffect(() => {
@@ -52,13 +49,47 @@ const mainpage = () => {
          carregarPerfis();
        }, []);
 
+
+async function handleSwipe(direction: "left" | "right") {
+    const cardAtual = card[0];
+    if (!cardAtual) return;
+
+    setCard((prev) => prev.slice(1));
+    // isto serve para gerar o token com o id?
+    const meuId = localStorage.getItem("utilizador_id");
+
+    try {
+      const tipoInteracao = direction === "right" ? "LIKE" : "NOPE";
+      const res = await api.post("/interacao", {
+        utilizador_a_id: meuId ? parseInt(meuId) : null,
+        utilizador_b_id: cardAtual.id,
+        tipo: tipoInteracao,
+      });
+
+      if (direction === "right" && res.data?.match) {
+        setMatchPerfil(cardAtual);
+      }
+    } catch (error) {
+      console.error("Erro ao registar a interacao:", error);
+    }
+  }
+
+  async function handleMoreInfo() {
+    const cardAtual = card[0];
+    if (!cardAtual) return;
+    navigate(`/profile/${cardAtual.id}`);
+
+  }
+
+  function activateAndNavigate(tab:string, path:string) {
+    setActiveTab(tab);
+    navigate(path);
+
+  }
+
        
      async function logout() {
-        // ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel)
-        // router.post('/logout');
-
-        // ─── Spring Boot (ativo) ──────────────────────────────────────────────
-        // Endpoint esperado: POST /api/auth/logout → 200 OK
+        
         try {
             await api.post('/auth/logout');
         } finally {
@@ -86,29 +117,22 @@ const mainpage = () => {
                     {/* Links de Navegação */}
                     <nav className="hidden md:flex items-center gap-8 text-xs uppercase tracking-widest">
                         <button
-                            onClick={() => setActiveTab('mission')}
+                            onClick={() => activateAndNavigate('matches', '/matches')}
                             className={`pb-1 transition-all ${
-                                activeTab === 'mission'
+                                activeTab === 'matches'
                                     ? 'font-bold border-b-2 border-stone-800 text-stone-900'
                                     : 'text-stone-600 hover:text-stone-900'
                             }`}
+                            
+                            
                         >
-                            Mission
+                            Matches
                         </button>
 
-                        <button
-                            onClick={() => setActiveTab('explore')}
-                            className={`pb-1 transition-all ${
-                                activeTab === 'explore'
-                                    ? 'font-bold border-b-2 border-stone-800 text-stone-900'
-                                    : 'text-stone-600 hover:text-stone-900'
-                            }`}
-                        >
-                            Explore
-                        </button>
+                        
 
                         <button
-                            onClick={() => setActiveTab('events')}
+                            onClick={() => activateAndNavigate('events', '/events')}
                             className={`pb-1 transition-all ${
                                 activeTab === 'events'
                                     ? 'font-bold border-b-2 border-stone-800 text-stone-900'
@@ -187,7 +211,43 @@ const mainpage = () => {
             <h4 className="text-xs font-bold text-stone-800">{card[0].name}, {card[0].age}</h4>
             <p className="text-[10px] text-stone-400 italic font-sans">{card[0].location}</p>
         </div>
-        {/* ... botões do card ... */}
+        {/* 🔘 BOTÕES DE AÇÃO: DISLIKE (X), MAIS INFO (I), LIKE (CORAÇÃO) */}
+                <div className="pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
+                  
+                  {/* Botão Dislike (X) */}
+                  <button
+                    onClick={() => handleSwipe("left")}
+                    title="Dislike"
+                    className="flex-1 py-2 rounded-full border border-stone-300 text-stone-500 hover:text-red-600 hover:border-red-300 hover:bg-red-50 transition-all flex items-center justify-center"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+
+                  {/* Botão Mais Info (i) */}
+                  <button
+                    onClick={() => handleMoreInfo()}
+                    title="Mais Informações"
+                    className="flex-1 py-2 rounded-full border border-stone-300 text-stone-500 hover:text-amber-700 hover:border-amber-400 hover:bg-amber-50 transition-all flex items-center justify-center"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </button>
+
+                  {/* Botão Like (Coração) */}
+                  <button
+                    onClick={() => handleSwipe("right")}
+                    title="Like"
+                    className="flex-1 py-2 rounded-full border border-stone-300 text-stone-500 hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50 transition-all flex items-center justify-center"
+                  >
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                    </svg>
+                  </button>
+
+                </div>
     </div>
 ) : (
     <div>Nenhum perfil encontrado.</div>

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import Sidebar from "@/Pages/discover/sidebar";
 import api from "@/api";
 import { Client } from "@stomp/stompjs";
@@ -31,6 +31,8 @@ export default function Chat() {
     const [texto, setTexto] = useState("");
     const [enviando, setEnviando] = useState(false);
     const bottomRef = useRef<HTMLDivElement>(null);
+
+    const navigate = useNavigate();
 
     // Carregar mensagens iniciais
     useEffect(() => {
@@ -121,7 +123,9 @@ export default function Chat() {
                         <img
                             src={outro.foto ?? FOTO_PLACEHOLDER}
                             alt={outro.nome}
-                            className="w-9 h-9 rounded-lg object-cover border border-stone-400/40 shadow-sm"
+                            className="w-9 h-9 rounded-lg object-cover border border-stone-400/40 shadow-sm  "
+                            onMouseEnter= {(e) => (e.currentTarget.style.cursor = "pointer")}
+                            onClick={() => navigate(`/profile/${outro.id}`, { state: {matchId}})}
                         />
                         <div>
                             <h2 className="font-serif text-base text-stone-800 font-normal leading-none">{outro.nome}</h2>

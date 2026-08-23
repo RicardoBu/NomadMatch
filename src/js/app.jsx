@@ -9,7 +9,7 @@ import { createRoot } from 'react-dom/client';
 // ─── React Router + Spring Boot (ativo) ──────────────────────────────────────
 import { BrowserRouter, Routes, Route, Navigate,Outlet } from 'react-router-dom';
 import Login           from './Pages/login';
-import Register        from './Pages/register';
+
 import MainPage        from './Pages/discover/mainpage';
 import MatchesEvents   from './Pages/messages/matchesevents';
 import JustEvents      from './Pages/messages/justevents';
@@ -18,6 +18,11 @@ import TravelerProfile from './Pages/profile/travelerprofile';
 import EditProfile     from './Pages/profile/editprofile';
 import OtherProfile   from './Pages/profile/otherprofile';
 import LandingPage     from './Pages/landingpage';
+import Step1Traveler from './Pages/register/step1';
+import Step2Gender from './Pages/register/step2';
+import Step3OriginMedia from './Pages/register/step3';
+import Step4EntryRecord from './Pages/register/step4';
+import RegisterProvider from './Pages/register/contextprovider';
 
 function ProtectedRoute() {
     const token = localStorage.getItem('token');
@@ -34,7 +39,19 @@ createRoot(document.getElementById('root')).render(
         <Routes>
             <Route path="/" element={<Navigate to="/landing" replace />} />
             <Route path="/login"         element={<Login />} />
-            <Route path="/register"      element={<Register />} />
+            
+            {/* 🟢 O Provider fica isolado APENAS para os Steps de Registo */}
+  <Route element={
+    <RegisterProvider>
+      <Outlet /> {/* O Outlet desenha o Step que estiver ativo no URL */}
+    </RegisterProvider>
+  }>
+    <Route path="/register" element={<Step1Traveler />} />
+    <Route path="/step2" element={<Step2Gender />} />
+    <Route path="/step3" element={<Step3OriginMedia />} />
+    <Route path="/step4" element={<Step4EntryRecord />} />
+  </Route>
+            
             <Route path="/landing"          element={<LandingPage />} />
 
             <Route element={<ProtectedRoute />}>
