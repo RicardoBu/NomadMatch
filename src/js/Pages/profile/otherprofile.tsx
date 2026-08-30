@@ -45,12 +45,14 @@ export default function OtherProfile() {
             fetchProfile();
         }, []);
 
-    function backToChat() {
+    function back() {
         
-        if(matchId) {
+        if(matchId) {// se houver match id dum chat, manda po chat
             navigate(`/chat/${matchId}`);
         }
+
         else {
+            window.history.back();
             console.error("No matchId found in location state.");
         }
     
@@ -110,7 +112,7 @@ export default function OtherProfile() {
                 {/* Voltar */}
                 <button
                  onMouseEnter= {(e) => (e.currentTarget.style.cursor = "pointer")}
-                    onClick={backToChat}
+                    onClick={back}
                     className="mb-10 text-muted hover:text-primary transition"
                 >
                     ← Back
@@ -202,15 +204,7 @@ export default function OtherProfile() {
                     </div>
                 </section>
 
-                {/* Past Chapters */}
-                <section className="mt-20 pt-10 border-t">
-
-                    <h2 className="text-3xl font-serif text-center mb-10">
-                        Past Chapters
-                    </h2>
-
-                   
-                </section>
+                
 
             </div>
         </main>

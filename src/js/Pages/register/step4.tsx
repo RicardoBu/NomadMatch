@@ -31,6 +31,7 @@ export default function Step4EntryRecord() {
              formData.append('nome', data.nome );
               formData.append('email', data.email );
               formData.append('password', data.password );
+              formData.append('dataNascimento', data.dataNascimento);
               formData.append('genero', data.genero );
               formData.append('generoDesejado', data.generoDesejado );
               formData.append('fotoUrl', data.fotoUrl );

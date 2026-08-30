@@ -33,6 +33,12 @@ export default function MatchesEvents() {
             });
     }, []);
 
+    function activateAndNavigate(tab:string, path:string) {
+    setActiveTab(tab);
+    navigate(path);
+
+  }
+
     async function logout() {
         try {
             await api.post('/auth/logout');
@@ -62,7 +68,7 @@ export default function MatchesEvents() {
                         
 
                         <button
-                            onClick={() => setActiveTab('explore')}
+                            onClick={() => activateAndNavigate('explore', '/main')}
                             className={`pb-1 transition-all ${
                                 activeTab === 'explore'
                                     ? 'font-bold border-b-2 border-stone-800 text-stone-900'
@@ -73,7 +79,7 @@ export default function MatchesEvents() {
                         </button>
 
                         <button
-                            onClick={() => setActiveTab('events')}
+                            onClick={() => activateAndNavigate('events', '/events')}
                             className={`pb-1 transition-all ${
                                 activeTab === 'events'
                                     ? 'font-bold border-b-2 border-stone-800 text-stone-900'
@@ -82,6 +88,23 @@ export default function MatchesEvents() {
                         >
                             Events
                         </button>
+
+                        <button
+                            onClick={() => activateAndNavigate('profile', '/profile')}
+                            className={`pb-1 transition-all ${
+                                activeTab === 'profile'
+                                    ? 'font-bold border-b-2 border-stone-800 text-stone-900'
+                                    : 'text-stone-600 hover:text-stone-900'
+                            }`}
+                        >
+                            My Profile
+                        </button>
+
+                        
+
+
+
+                        
 
                         <a
                             href="/travel"

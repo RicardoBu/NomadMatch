@@ -55,10 +55,7 @@ export default function RegisterProvider({children}: {children: React.ReactNode}
 
   return(
     <ThemeContext.Provider value={{ data, setField }}>
-        {/* <Step1Traveler />
-        <Step2Gender />
-        <Step3OriginMedia />
-        <Step4EntryRecord /> */}
+       
         {children}
 
         </ThemeContext.Provider>

@@ -1,412 +1,255 @@
-import { useState } from "react";
-import Sidebar from "@/Pages/discover/sidebar";
-import { Card, Badge, Button } from "@/Components/ui";
-
-const categories = ["All", "Mixers", "Workshops", "Outdoor", "Cultural"];
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import api from '@/api';
 
 const events = [
     {
-        id: 1,
-        title: "Digital Nomad Rooftop Mixer",
-        category: "Mixers",
-        location: "Sky Bar, Berlin",
-        date: "Tonight · 8:00 PM",
-        badge: "TONIGHT",
-        photo: "/images/rooftop.jpg",
-        attendees: [
-            "https://i.pravatar.cc/32?img=11",
-            "https://i.pravatar.cc/32?img=22",
-            "https://i.pravatar.cc/32?img=33",
-        ],
-        extra: 12,
-        description:
-            "Connect with remote workers and entrepreneurs in one of Berlin's most iconic rooftop spots. Drinks, networking, and good vibes guaranteed.",
-        going: true,
-    },
-    {
-        id: 2,
-        title: "Sunrise Yoga & Coffee",
-        category: "Outdoor",
-        location: "Spree River Park, Berlin",
-        date: "Tomorrow · 7:00 AM",
-        badge: "TOMORROW",
-        photo: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80",
-        attendees: [
-            "https://i.pravatar.cc/32?img=44",
-            "https://i.pravatar.cc/32?img=55",
-        ],
-        extra: 8,
-        description:
-            "Start your day with an energizing yoga session by the river, followed by specialty coffee and conversations with fellow nomads.",
-        going: false,
-    },
-    {
-        id: 3,
-        title: "Remote Work Productivity Workshop",
-        category: "Workshops",
-        location: "Factory Berlin, Mitte",
-        date: "Sat · 2:00 PM",
-        badge: "SAT",
-        photo: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&q=80",
-        attendees: [
-            "https://i.pravatar.cc/32?img=66",
-            "https://i.pravatar.cc/32?img=77",
-            "https://i.pravatar.cc/32?img=88",
-        ],
-        extra: 21,
-        description:
-            "Learn time management strategies, deep work techniques, and the best tools for async collaboration from experienced remote workers.",
-        going: false,
-    },
-    {
-        id: 4,
-        title: "Street Food & Culture Walk",
-        category: "Cultural",
-        location: "Neukölln, Berlin",
-        date: "Sun · 12:00 PM",
-        badge: "SUN",
-        photo: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80",
-        attendees: [
-            "https://i.pravatar.cc/32?img=11",
-            "https://i.pravatar.cc/32?img=33",
-        ],
-        extra: 5,
-        description:
-            "Explore the most vibrant neighbourhood in Berlin with local guides, tasting street food from around the world along the way.",
-        going: false,
-    },
-];
-
-const goingPeople = [
-    {
-        name: "Elena",
-        photo: "https://i.pravatar.cc/40?img=47",
-        location: "Prague",
-    },
-    {
-        name: "Lucas",
-        photo: "https://i.pravatar.cc/40?img=11",
-        location: "Berlin",
-    },
-    {
-        name: "Sofia",
-        photo: "https://i.pravatar.cc/40?img=45",
+        date: "14 Aug",
+        title: "Long table dinner",
         location: "Lisbon",
+        rotation: "-2deg",
     },
     {
-        name: "Maya",
-        photo: "https://i.pravatar.cc/40?img=44",
-        location: "Tokyo",
+        date: "22 Aug",
+        title: "Sunrise hike",
+        location: "Seville",
+        rotation: "1deg",
+    },
+    {
+        date: "03 Sep",
+        title: "Rooftop records",
+        location: "Rome",
+        rotation: "-1.5deg",
+    },
+    {
+        date: "17 Sep",
+        title: "Island ferry crossing",
+        location: "Athens",
+        rotation: "2deg",
+    },
+    {
+        date: "29 Sep",
+        title: "Night market walk",
+        location: "Paris",
+        rotation: "-0.5deg",
     },
 ];
 
-export default function JustEvents() {
-    const [activeCategory, setActiveCategory] = useState("All");
-    const [selectedEvent, setSelectedEvent] = useState(events[0]);
-    const [goingState, setGoingState] = useState<Record<number, boolean>>(
-        Object.fromEntries(events.map((e) => [e.id, e.going])),
-    );
+export default function Events() {
 
-    const filtered =
-        activeCategory === "All"
-            ? events
-            : events.filter((e) => e.category === activeCategory);
+     const [activeTab, setActiveTab] = useState('explore');
+     const navigate  = useNavigate();
 
-    const toggleGoing = (id: number) =>
-        setGoingState((prev) => ({ ...prev, [id]: !prev[id] }));
+     function activateAndNavigate(tab:string, path:string) {
+    setActiveTab(tab);
+    navigate(path);
 
+  }
+
+  async function logout() {
+        
+        try {
+            await api.post('/auth/logout');
+        } finally {
+            localStorage.removeItem('token');
+            localStorage.removeItem('nome');
+            navigate('/login');
+        }
+    }
     return (
-        <div className="flex h-screen overflow-hidden">
-            {/* Coluna 1 — sidebar, fundo sólido, sem imagem */}
-            <div className="bg-surface shrink-0">
-                <Sidebar />
-            </div>
+        <main className="min-h-screen bg-[#F8F7F2] text-[#403A35]">
 
-            {/* Wrapper das colunas 2 e 3 — imagem de fundo partilhada */}
-            <div className="flex flex-1 relative overflow-hidden">
+             {/* ─── 1. NAVBAR ────────────────────────────────────────────────── */}
+            <header className="border-b border-stone-300/60 w-full bg-white/50 backdrop-blur-sm">
+                <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+                    
+                    {/* Logo (Perfeitamente alinhado com o conteúdo abaixo) */}
+                    <div className="flex items-center tracking-tight text-stone-800 font-medium">
+                        <img 
+                            src="images/nomad_match_logo_2.png" 
+                            alt="NomadMatch Logo" 
+                            className="h-16 w-auto object-contain" 
+                        />
+                    </div>
+
+                    {/* Links de Navegação */}
+                    <nav className="hidden md:flex items-center gap-8 text-xs uppercase tracking-widest">
+                        <button
+                            onClick={() => activateAndNavigate('explore', '/main')}
+                            className={`pb-1 transition-all ${
+                                activeTab === 'explore'
+                                    ? 'font-bold border-b-2 border-stone-800 text-stone-900'
+                                    : 'text-stone-600 hover:text-stone-900'
+                            }`}
+                        >
+                            Explore
+                        </button>
+                        <button
+                            onClick={() => activateAndNavigate('matches', '/matches')}
+                            className={`pb-1 transition-all ${
+                                activeTab === 'matches'
+                                    ? 'font-bold border-b-2 border-stone-800 text-stone-900'
+                                    : 'text-stone-600 hover:text-stone-900'
+                            }`}
+                            
+                            
+                        >
+                            Matches
+                        </button>
+
+                        
+
+                        
+
+                        <button
+                            onClick={() => activateAndNavigate('profile', '/profile')}
+                            className={`pb-1 transition-all ${
+                                activeTab === 'profile'
+                                    ? 'font-bold border-b-2 border-stone-800 text-stone-900'
+                                    : 'text-stone-600 hover:text-stone-900'
+                            }`}
+                        >
+                            My Profile
+                        </button>
+
+                        <a
+                            href="/travel"
+                            onClick={logout}
+                            className="px-5 py-2 border border-stone-700 text-stone-800 hover:bg-stone-800 hover:text-white transition-all duration-200 font-sans"
+                        >
+                            Logout
+                        </a>
+                    </nav>
+                </div>
+            </header>
+
+
+            {/* Parede dos eventos */}
+            <section className="max-w-6xl mx-auto px-6">
+
                 <div
-                    className="absolute inset-0 pointer-events-none"
+                    className="relative min-h-[600px] overflow-hidden rounded-sm shadow-xl p-8 md:p-16"
                     style={{
-                        backgroundImage: "url('/images/nomadmatch_logo.png')",
+                        backgroundImage:
+                            "url(/images/wall_posters.png)",
                         backgroundSize: "cover",
                         backgroundPosition: "center",
-                        opacity: 1,
-                        filter: "saturate(1.1) contrast(1.05)",
                     }}
-                />
-                {/* Camada de contraste — deixa a imagem visível mas garante legibilidade do texto */}
-                <div className="absolute inset-0 bg-bg/10 pointer-events-none" />
+                >
 
-                {/* Coluna 2 — lista de eventos */}
-                <div className="relative z-10 flex-1 overflow-y-auto p-8 flex flex-col gap-6">
-                    {/* Cabeçalho */}
-                    <div className="flex items-center justify-between">
-                        <div className="flex flex-col gap-2">
-                            <h1 className="text-text text-3xl font-bold">
-                                Events
-                            </h1>
-                            <span className="inline-flex items-center gap-1.5 w-fit text-primary text-xs font-semibold bg-primary/10 px-2.5 py-1 rounded-full">
-                                📍 Happening near you · Berlin
-                            </span>
-                        </div>
-                        <Button size="sm">＋ Host an Event</Button>
-                    </div>
+                    {/* Escurece ligeiramente a parede */}
+                    <div className="absolute inset-0 bg-black/10" />
 
-                    {/* Filtros de categoria */}
-                    <div className="flex gap-2">
-                        {categories.map((cat) => (
-                            <button
-                                key={cat}
-                                onClick={() => setActiveCategory(cat)}
-                                className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                                    activeCategory === cat
-                                        ? "bg-primary text-white"
-                                        : "bg-surface text-muted hover:bg-bg hover:text-text shadow-sm"
-                                }`}
-                            >
-                                {cat}
-                            </button>
-                        ))}
-                    </div>
 
-                    {/* Evento em destaque */}
-                    {filtered.length > 0 && (
-                        <div
-                            className="relative h-56 rounded-2xl overflow-hidden cursor-pointer shrink-0 shadow-[0_1px_4px_0_rgb(0_0_0/0.06),0_4px_16px_0_rgb(0_0_0/0.08)]"
-                            onClick={() => setSelectedEvent(filtered[0])}
-                        >
-                            <img
-                                src={filtered[0].photo}
-                                alt={filtered[0].title}
-                                className="w-full h-full object-cover"
+                    {/* Posters */}
+                    <div className="relative flex flex-wrap justify-center gap-8 md:gap-12">
+
+                        {events.map((event, index) => (
+                            <EventPoster
+                                key={event.title}
+                                event={event}
+                                index={index}
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-
-                            {/* Categoria */}
-                            <div className="absolute top-4 left-4 flex items-center gap-2">
-                                <Badge variant="primary">
-                                    {filtered[0].badge}
-                                </Badge>
-                                <span className="text-white/90 text-xs font-medium bg-black/30 px-2 py-0.5 rounded-full">
-                                    {filtered[0].category}
-                                </span>
-                            </div>
-
-                            <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between">
-                                <div>
-                                    <p className="text-white text-xl font-bold">
-                                        {filtered[0].title}
-                                    </p>
-                                    <p className="text-white/70 text-sm mt-0.5">
-                                        📍 {filtered[0].location}
-                                    </p>
-                                </div>
-                                <button
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        toggleGoing(filtered[0].id);
-                                    }}
-                                    className={`shrink-0 text-sm font-semibold px-4 py-2 rounded-full transition-colors ${
-                                        goingState[filtered[0].id]
-                                            ? "bg-success text-white"
-                                            : "bg-white/20 hover:bg-white/30 text-white backdrop-blur-sm"
-                                    }`}
-                                >
-                                    {goingState[filtered[0].id]
-                                        ? "✓ Going"
-                                        : "Join"}
-                                </button>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Lista de eventos */}
-                    <div className="flex flex-col gap-3">
-                        {filtered.slice(1).map((event) => (
-                            <Card
-                                key={event.id}
-                                padding="none"
-                                onClick={() => setSelectedEvent(event)}
-                                className={`flex gap-4 p-4 cursor-pointer transition-colors ${
-                                    selectedEvent.id === event.id
-                                        ? "border border-primary/40"
-                                        : ""
-                                }`}
-                            >
-                                {/* Foto */}
-                                <div className="relative w-20 h-20 rounded-xl overflow-hidden shrink-0">
-                                    <img
-                                        src={event.photo}
-                                        alt={event.title}
-                                        className="w-full h-full object-cover"
-                                    />
-                                    <span className="absolute top-1.5 left-1.5 bg-primary text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
-                                        {event.badge}
-                                    </span>
-                                </div>
-
-                                {/* Info */}
-                                <div className="flex-1 min-w-0 flex flex-col justify-center gap-1">
-                                    <p className="text-text font-semibold text-sm">
-                                        {event.title}
-                                    </p>
-                                    <p className="text-muted text-xs">
-                                        📍 {event.location}
-                                    </p>
-                                    <p className="text-muted text-xs">
-                                        🕐 {event.date}
-                                    </p>
-                                    <div className="flex items-center gap-1.5 mt-1">
-                                        <div className="flex">
-                                            {event.attendees
-                                                .slice(0, 3)
-                                                .map((photo, i) => (
-                                                    <img
-                                                        key={i}
-                                                        src={photo}
-                                                        className="w-5 h-5 rounded-full border-2 border-surface object-cover"
-                                                        style={{
-                                                            marginLeft:
-                                                                i === 0
-                                                                    ? 0
-                                                                    : "-4px",
-                                                        }}
-                                                    />
-                                                ))}
-                                        </div>
-                                        <span className="text-muted text-xs">
-                                            +{event.extra} going
-                                        </span>
-                                    </div>
-                                </div>
-
-                                {/* Botão */}
-                                <div className="shrink-0 flex items-center">
-                                    <button
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            toggleGoing(event.id);
-                                        }}
-                                        className={`text-xs font-semibold px-3 py-1.5 rounded-full transition-colors ${
-                                            goingState[event.id]
-                                                ? "bg-success/15 text-success border border-success/30"
-                                                : "bg-primary text-white hover:bg-primary/95 shadow-sm"
-                                        }`}
-                                    >
-                                        {goingState[event.id]
-                                            ? "✓ Going"
-                                            : "Join"}
-                                    </button>
-                                </div>
-                            </Card>
                         ))}
+
                     </div>
+
                 </div>
 
-                {/* Coluna 3 — detalhes do evento */}
-                <div className="relative z-10 w-80 shrink-0 overflow-y-auto p-6 flex flex-col gap-5 bg-surface/30 backdrop-blur-md border-l border-muted/15 shadow-[-2px_0_12px_0_rgb(0_0_0/0.04)]">
-                    {/* Foto do evento */}
-                    <div className="relative h-44 rounded-2xl overflow-hidden ">
+            </section>
+
+
+            {/* ─── 5. FOOTER (Terceiro Print Fundo) ───────────────────────────── */}
+            <footer className="bg-[#ECE7DF] border-t border-stone-300 py-12 px-8 text-stone-700">
+                <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 items-start text-xs font-sans">
+                    {/* Coluna 1: Contacto */}
+                    <div className="space-y-2">
+                        <h4 className="font-bold uppercase tracking-widest text-[10px] text-stone-500">
+                            Contact
+                        </h4>
+                        <p>hello@nomadmatch.travel</p>
+                        <p className="text-stone-500">Lisbon · Rome · Athens</p>
+                    </div>
+
+                    {/* Coluna 2: Parceiros */}
+                    <div className="space-y-2">
+                        <h4 className="font-bold uppercase tracking-widest text-[10px] text-stone-500">
+                            Partners
+                        </h4>
+                        <p className="text-stone-600">
+                            Hostels, ferries, local guides
+                        </p>
+                    </div>
+
+                    {/* Coluna 3: Branding */}
+                    <div className="flex items-center tracking-tight text-stone-800 font-medium">
                         <img
-                            src={selectedEvent.photo}
-                            alt={selectedEvent.title}
-                            className="w-full h-full object-cover"
+                            src="images/nomad_match_logo_2.png"
+                            alt="NomadMatch Logo"
+                            className="h-16 w-auto object-contain"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                        <div className="absolute top-3 left-3 flex items-center gap-2">
-                            <Badge variant="primary">
-                                {selectedEvent.badge}
-                            </Badge>
-                            <span className="text-white/90 text-xs bg-black/30 px-2 py-0.5 rounded-full">
-                                {selectedEvent.category}
-                            </span>
-                        </div>
-                        {/* Ícone de mais informação */}
-                        <button className="absolute top-3 right-3 w-7 h-7 rounded-full bg-black/40 text-white text-xs flex items-center justify-center hover:bg-black/60 transition-colors">
-                            i
-                        </button>
                     </div>
-
-                    {/* Título e info */}
-                    <div className="flex flex-col gap-1">
-                        <p className="text-text font-bold text-lg leading-tight">
-                            {selectedEvent.title}
-                        </p>
-                        <p className="text-muted text-sm">
-                            📍 {selectedEvent.location}
-                        </p>
-                        <p className="text-muted text-sm">
-                            🕐 {selectedEvent.date}
-                        </p>
-                    </div>
-
-                    {/* Botão principal de adesão */}
-                    <Button
-                        onClick={() => toggleGoing(selectedEvent.id)}
-                        fullWidth
-                        size="lg"
-                        className={`font-bold transition-all ${
-                            goingState[selectedEvent.id]
-                                ? "bg-emerald-500/20 text-emerald-950 border border-emerald-500/30 hover:bg-emerald-500/30"
-                                : "bg-primary text-white hover:opacity-95"
-                        }`}
-                    >
-                        {goingState[selectedEvent.id]
-                            ? "✓ You're Going!"
-                            : "Join Event"}
-                    </Button>
-
-                    {/* Descrição */}
-                    <div className="flex flex-col gap-2">
-                        <p className="text-muted text-xs font-semibold uppercase tracking-widest">
-                            About
-                        </p>
-                        <p className="text-text text-sm leading-relaxed">
-                            {selectedEvent.description}
-                        </p>
-                    </div>
-
-                    {/* Quem vai */}
-                    <div className="flex flex-col gap-3">
-                        <div className="flex items-center justify-between">
-                            <p className="text-muted text-xs font-semibold uppercase tracking-widest">
-                                Who's Going
-                            </p>
-                            <span className="text-primary text-xs font-medium">
-                                +{selectedEvent.extra} more
-                            </span>
-                        </div>
-
-                        <div className="flex flex-col gap-2">
-                            {goingPeople.map((person) => (
-                                <Card
-                                    key={person.name}
-                                    padding="none"
-                                    className="flex items-center gap-3 p-2.5 bg-bg/60"
-                                >
-                                    <img
-                                        src={person.photo}
-                                        alt={person.name}
-                                        className="w-9 h-9 rounded-full object-cover"
-                                    />
-                                    <div>
-                                        <p className="text-text text-sm font-medium">
-                                            {person.name}
-                                        </p>
-                                        <p className="text-muted text-xs">
-                                            📍 {person.location}
-                                        </p>
-                                    </div>
-                                </Card>
-                            ))}
-                        </div>
-                    </div>
-
-                    <Button variant="primary" fullWidth>
-                        ↗ Share Event
-                    </Button>
                 </div>
+            </footer>
+
+        </main>
+    );
+}
+
+
+/* Poster individual */
+function EventPoster({
+    event,
+    index,
+}: {
+    event: {
+        date: string;
+        title: string;
+        location: string;
+        rotation: string;
+    };
+    index: number;
+}) {
+    return (
+        <article
+            className="w-48 md:w-56 bg-[#F8F7F2] p-4 pb-5 shadow-xl transition hover:shadow-2xl hover:scale-105 cursor-pointer"
+            style={{
+                transform: `rotate(${event.rotation})`,
+                marginTop: index % 2 === 0 ? "20px" : "80px",
+            }}
+        >
+
+            {/* Papel do poster */}
+            <div className="relative border border-[#7A685D]/30 bg-white p-5 text-center">
+
+                {/* Pino */}
+                {index < 4 && (
+                    <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-[#403A35]" />
+                )}
+
+                {/* Data */}
+                <p className="text-[10px] uppercase tracking-widest text-[#40504E] mb-5">
+                    {event.date}
+                </p>
+
+                {/* Nome do evento */}
+                <h2 className="font-serif text-xl leading-tight text-[#403A35]">
+                    {event.title}
+                </h2>
+
+                {/* Local */}
+                <p className="mt-5 text-[10px] uppercase tracking-widest text-[#7A685D]">
+                    {event.location}
+                </p>
+
             </div>
-        </div>
+
+
+            {/* Link */}
+            <p className="text-center text-xs text-[#7A685D] mt-4">
+                Tear off a spot
+            </p>
+
+        </article>
     );
 }
