@@ -19,6 +19,11 @@ const mainpage = () => {
     const [idade, setIdade] = useState("18,25");
     const [distancia, setDistancia] = useState("0,10");
 
+    navigator.geolocation.getCurrentPosition((position) => {
+    const latitude = position.coords.latitude;
+    const longitude = position.coords.longitude;
+});
+
     async function carregarPerfis(
         filtroIdade = idade,
         filtroDistancia = distancia,
@@ -173,7 +178,7 @@ const mainpage = () => {
 
                         <button
                             onClick={() =>
-                                activateAndNavigate("events", "/events")
+                                activateAndNavigate("profile", "/profile")
                             }
                             className={`pb-1 transition-all ${
                                 activeTab === "profile"

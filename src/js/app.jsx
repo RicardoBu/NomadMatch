@@ -23,6 +23,7 @@ import Step2Gender from './Pages/register/step2';
 import Step3OriginMedia from './Pages/register/step3';
 import Step4EntryRecord from './Pages/register/step4';
 import RegisterProvider from './Pages/register/contextprovider';
+import ForgotPassword from './Pages/forgotpassword';
 
 function ProtectedRoute() {
     const token = localStorage.getItem('token');
@@ -53,6 +54,7 @@ createRoot(document.getElementById('root')).render(
   </Route>
             
             <Route path="/landing"          element={<LandingPage />} />
+            <Route path="/forgot"   element={<ForgotPassword />} />
 
             <Route element={<ProtectedRoute />}>
 

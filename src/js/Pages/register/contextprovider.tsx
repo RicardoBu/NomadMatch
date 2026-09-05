@@ -20,6 +20,8 @@ export interface RegisterData {
   localizacao: string;
   tempo_estadia: string;
   descricao: string;
+  securityQuestion: string; // Nova propriedade para a pergunta de segurança
+  securityAnswer: string;   // Nova propriedade para a resposta de segurança
 }
 
 // Este é o formato do que vai no "value" do Contexto
@@ -46,7 +48,9 @@ export default function RegisterProvider({children}: {children: React.ReactNode}
     fotoUrl: '',
     localizacao: '',
     tempo_estadia: '',
-    descricao: ''
+    descricao: '',
+    securityQuestion: '', // Inicializa a pergunta de segurança
+    securityAnswer: '',   // Inicializa a resposta de segurança
   });
 
   function setField(field: string, value: any) {

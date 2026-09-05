@@ -8,6 +8,12 @@ export default function LandingPage() {
   const [activeTab, setActiveTab] = useState('mission');
   const navigate  = useNavigate();
 
+  function activateAndNavigate(tab:string, path:string) {
+    setActiveTab(tab);
+    navigate(path);
+
+  }
+
 
    async function logout() {
           // ─── Laravel / Inertia (comentado — descomentar para voltar ao Laravel)
@@ -41,9 +47,10 @@ export default function LandingPage() {
                     </div>
 
                     {/* Links de Navegação */}
+                    
                     <nav className="hidden md:flex items-center gap-8 text-xs uppercase tracking-widest">
                         <button
-                            onClick={() => setActiveTab('mission')}
+                            onClick={() => activateAndNavigate('mission', '/mission')}
                             className={`pb-1 transition-all ${
                                 activeTab === 'mission'
                                     ? 'font-bold border-b-2 border-stone-800 text-stone-900'
@@ -54,7 +61,7 @@ export default function LandingPage() {
                         </button>
 
                         <button
-                            onClick={() => setActiveTab('explore')}
+                            onClick={() => activateAndNavigate('explore', '/register')}
                             className={`pb-1 transition-all ${
                                 activeTab === 'explore'
                                     ? 'font-bold border-b-2 border-stone-800 text-stone-900'
@@ -65,7 +72,7 @@ export default function LandingPage() {
                         </button>
 
                         <button
-                            onClick={() => setActiveTab('events')}
+                            onClick={() => activateAndNavigate('events','/events')}
                             className={`pb-1 transition-all ${
                                 activeTab === 'events'
                                     ? 'font-bold border-b-2 border-stone-800 text-stone-900'

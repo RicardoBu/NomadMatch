@@ -1,58 +1,44 @@
 @import 'tailwindcss';
 
-
-/* Indica ao Tailwind v4 onde estão os teus componentes e páginas do React */
 @source '../**/*.jsx';
 @source '../**/*.tsx';
 @source '../**/*.js';
 @source '../**/*.ts';
 
-/* ─── Design Tokens ──────────────────────────────────────────────────────── */
+/* ─── Design Tokens NomadMatch ───────────────────────────────────────────── */
 
 @theme {
-    /* Tipografia */
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    /* Cores principais do tema Diário/Papel */
+    --color-bg-page:        #F7F4EE; /* Fundo Creme do Login e Steps */
+    --color-card-bg:        #FFFFFF; /* Fundo branco do papel/card */
+    --color-btn-primary:    #6E5D4F; /* Castanho dos botões */
+    --color-btn-hover:      #58493E; /* Castanho escuro hover */
+    --color-pin:            #9B2C2C; /* Vermelho do pino */
+    --color-tape:           #5B5641; /* Tom da fita-cola */
 
-    /* Escala tipográfica */
-    --text-xs:   12px;
-    --text-sm:   14px;
-    --text-base: 16px;
-    --text-lg:   18px;
-    --text-xl:   20px;
-    --text-2xl:  24px;
-    --text-3xl:  30px;
+    /* Tipografia e Textos */
+    --font-serif: 'Libre Caslon Text', Georgia, serif;
+    --font-sans:  'Work Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono:  'Space Mono', monospace;
 
-    /* Cores — tokens base */
-    --color-bg:        #F7F3EE;
-    --color-surface:   #FFFFFF;
-    --color-primary:   #3BBFB8;
-    --color-primary-dark: #2EA8A2;
-    --color-secondary: #FF8FA3;
-    --color-text:      #2D3436;
-    --color-muted:     #94A3B8;
+    --color-text-main:      #1C1917; /* stone-900 */
+    --color-text-muted:     #78716C; /* stone-500 */
+    --color-text-light:     #A8A29E; /* stone-400 */
 
-    /* Cores — semânticas */
-    --color-success: #16A34A;
-    --color-error:   #DC2626;
-    --color-warning: #CA8A04;
-    --color-info:    #2563EB;
+    /* Bordas e Divisores */
+    --color-border-subtle:  #E7E5E4; /* stone-200 */
+    --color-border-focus:   #44403C; /* stone-700 */
 
-    /* Raios de canto — consistência */
-    --radius-sm:  8px;
-    --radius-md:  12px;
-    --radius-lg:  16px;
-    --radius-xl:  24px;
-    --radius-full: 9999px;
-
-    /* Sombras */
-    --shadow-card: 0 1px 4px 0 rgb(0 0 0 / 0.06), 0 4px 16px 0 rgb(0 0 0 / 0.06);
+    /* Semântica */
+    --color-error:          #DC2626;
+    --color-success:        #15803D;
 }
 
-/* ─── Base ───────────────────────────────────────────────────────────────── */
+/* ─── Base Global ───────────────────────────────────────────────────────── */
 
 body {
-    background-color: #E8F8F6;
-    color: var(--color-text);
+    background-color: var(--color-bg-page);
+    color: var(--color-text-main);
     font-family: var(--font-sans);
+    margin: 0;
 }
