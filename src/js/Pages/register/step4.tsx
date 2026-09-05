@@ -30,7 +30,10 @@ export default function Step4EntryRecord() {
       formData.append('dataNascimento', data.dataNascimento || '');
       formData.append('genero', data.genero || '');
       formData.append('generoDesejado', data.generoDesejado || '');
-      formData.append('fotoUrl', data.fotoUrl || '');
+      // IMPORTANTE: Anexar o ficheiro sob o nome 'fotos' (coincidindo com List<MultipartFile> fotos no DTO)
+    if (data.foto) {
+      formData.append('fotos', data.foto);
+    }
       formData.append('localizacao', data.localizacao || '');
       formData.append('descricao', data.descricao || '');
       formData.append('hobbies', data.hobbies || '');
@@ -40,7 +43,11 @@ export default function Step4EntryRecord() {
       formData.append('securityQuestion', data.securityQuestion || '');
       formData.append('securityAnswer', data.securityAnswer || '');
       
-      await api.post('/utilizadores', formData);
+      await api.post('/utilizadores', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
       navigate('/login');
     } catch (err: any) {
       setErrors(err.response?.data?.errors ?? {});

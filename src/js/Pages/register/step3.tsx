@@ -1,5 +1,5 @@
 import { Input } from '@/Components/ui/input';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ThemeContext } from './contextprovider';
 
@@ -9,15 +9,28 @@ export default function Step3OriginMedia() {
   
 
   const {data,setField} = useContext(ThemeContext);
-    const [preview, setPreview] = useState<string>(data.fotoUrl || '');
+    const [preview, setPreview] = useState<string | null>(null);
+
+    // Se já existir uma foto no contexto, cria a URL de pré-visualização ao carregar
+  useEffect(() => {
+    if (data.foto instanceof File) {
+      const objectUrl = URL.createObjectURL(data.foto);
+      setPreview(objectUrl);
+
+      // Limpa a URL de memória se o componente for desmontado
+      return () => URL.revokeObjectURL(objectUrl);
+    }
+  }, [data.foto]);
 
   // Lógica para carregar e pré-visualizar a foto
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const url = URL.createObjectURL(file);
-      setPreview(url);
-      setField('fotoUrl', url); // Guarda a URL no estado principal
+      
+      setField('foto', file); // Guarda a URL no estado principal
+
+      const objectUrl = URL.createObjectURL(file);
+      setPreview(objectUrl);
     }
   };
 
@@ -35,9 +48,10 @@ export default function Step3OriginMedia() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if(data.fotoUrl.length > 0 && data.localizacao.length > 0 && data.tempo_estadia.length > 0) {
-    onNext();
-  };
+    
+  
+      onNext();
+    
 }
 
   return (

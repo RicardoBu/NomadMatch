@@ -16,7 +16,7 @@ export interface RegisterData {
   genero: string;
   generoDesejado: string;
   hobbies: string;
-  fotoUrl: string;
+  foto: File | null;
   localizacao: string;
   tempo_estadia: string;
   descricao: string;
@@ -27,7 +27,7 @@ export interface RegisterData {
 // Este é o formato do que vai no "value" do Contexto
 export interface RegisterContextType {
   data: RegisterData;
-  setField: (field: keyof RegisterData, value: string) => void;
+  setField: (field: keyof RegisterData, value: any) => void;
   
   
 }
@@ -45,7 +45,7 @@ export default function RegisterProvider({children}: {children: React.ReactNode}
     genero: '',
     generoDesejado: '',
     hobbies: '',
-    fotoUrl: '',
+    foto: null,
     localizacao: '',
     tempo_estadia: '',
     descricao: '',
